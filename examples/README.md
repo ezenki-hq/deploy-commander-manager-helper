@@ -4,7 +4,24 @@ The examples exercise this repository's Manager Helper SDK directly. Install dep
 
 Build and publish both app images with `./build.sh`. Docker authentication must already be configured. The script builds both images before pushing either. It exits at the first failure. A completed push is not proof of a live manager deployment.
 
-Each manager can be built independently using its workspace's `npm run build`. Publish its generated `dist` with `npx @ezenki/deploy-commander-installer-interface publish --config deploy-commander.json` from that manager directory after configuring the official CLI credentials. Publishing manager interfaces is separate from pushing application images.
+Publish the already-built manager interfaces to your Deploy Commander setup from the repository root:
+
+```sh
+npm ci
+npm run build
+npm run publish:managers
+```
+
+The combined command publishes `dumb-cache` first, then `dumb-cache-setter`, and stops if either publish fails. To publish only one manager, run:
+
+```sh
+npm run publish:manager --workspace=@ezenki/dumb-cache-manager
+npm run publish:manager --workspace=@ezenki/dumb-cache-setter-manager
+```
+
+Before publishing, set `COMMANDER_URL`, `COMMANDER_USERNAME`, and `COMMANDER_PASSWORD` in the shell environment, or copy the corresponding `.env.example` to `.env` beside each manager's `deploy-commander.json` and fill in the credentials. Local `.env` files are ignored by Git. The CLI reads these values and publishes each workspace's existing `dist` directory; it does not build it. After publishing, open the `dumb-cache` manager to install/publish the resource, then open `dumb-cache-setter` to create a connection and deploy the consumer.
+
+Application image build/push is separate: `./build.sh` builds and pushes `ezenki/dumb-cache:latest` and `ezenki/dumb-cache-setter:latest`.
 
 ## Local workflow
 
