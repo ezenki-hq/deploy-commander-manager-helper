@@ -16,6 +16,13 @@ export interface SectionAction<TData extends object> {
   execute: (context: SectionActionContext<TData>) => void | Promise<void>;
 }
 
+export interface RunActionOptions<TData extends object> {
+  lastRun: import("../action-types.js").RunSummary | null;
+  selectAction(
+    lastRun: import("../action-types.js").RunSummary | null,
+  ): SectionAction<TData> | null;
+}
+
 export type SectionActionMap<TData extends object> = Readonly<
   Record<string, SectionAction<TData>>
 >;
@@ -51,12 +58,12 @@ export type UncontrolledSectionData<TData extends object> = {
 );
 
 export type SectionData<TData extends object> =
-  | ControlledSectionData<TData>
-  | UncontrolledSectionData<TData>;
+  ControlledSectionData<TData> | UncontrolledSectionData<TData>;
 
 export interface SectionOptions<TData extends object> {
   title: string;
   actions?: SectionActionMap<NoInfer<TData>>;
+  runAction?: RunActionOptions<NoInfer<TData>>;
   coreActions?: CoreActions;
   readOnly?: boolean;
   loading?: boolean;
@@ -72,6 +79,12 @@ export interface SectionActionsProps<TData extends object> {
   disabled?: boolean;
   className?: string;
 }
+
+export type RunActionProps<TData extends object> = Omit<
+  SectionActionsProps<TData>,
+  "actions"
+> &
+  RunActionOptions<TData>;
 
 export type SectionStatusState =
   | { kind: "idle" }

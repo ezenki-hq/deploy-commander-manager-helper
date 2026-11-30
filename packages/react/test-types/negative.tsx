@@ -1,4 +1,9 @@
-import { ConfigurationSection, ManagerInvocationSection, type ResourceProviderInterfaces, type SectionActionMap } from "@ezenki/deploy-commander-manager-sdk-react";
+import {
+  ConfigurationSection,
+  ManagerInvocationSection,
+  type ResourceProviderInterfaces,
+  type SectionActionMap,
+} from "@ezenki/deploy-commander-manager-sdk-react";
 
 interface Profile {
   name: string;
@@ -31,9 +36,36 @@ export const conflictingModes = (
   />
 );
 
-export const invalidRegistration = { } satisfies ResourceProviderInterfaces<{ database: string }>;
-export const mismatchedInvocationResult = <ManagerInvocationSection
-  wire={{} as import("@ezenki/deploy-commander-installer-interface").Wire}
-  definition={{ parseMetadata: (value) => value as { id: string }, validateResult: (result: { accepted: boolean }) => { void result.accepted; } }}
-  called={({ complete }) => <button onClick={() => complete({ wrong: true })}>Bad result</button>}
-/>;
+export const invalidRegistration = {} satisfies ResourceProviderInterfaces<{
+  database: string;
+}>;
+export const mismatchedInvocationResult = (
+  <ManagerInvocationSection
+    wire={{} as import("@ezenki/deploy-commander-installer-interface").Wire}
+    definition={{
+      parseMetadata: (value) => value as { id: string },
+      validateResult: (result: { accepted: boolean }) => {
+        void result.accepted;
+      },
+    }}
+    called={({ complete }) => (
+      <button onClick={() => complete({ wrong: true })}>Bad result</button>
+    )}
+  />
+);
+import { RunAction } from "@ezenki/deploy-commander-manager-sdk-react";
+export const invalidRunAction = (
+  <RunAction
+    data={{ region: "eu" }}
+    lastRun={null}
+    selectAction={() => ({
+      label: "Bad",
+      execute: ({
+        data,
+      }: {
+        data: { count: number };
+        coreActions: undefined;
+      }) => data.count,
+    })}
+  />
+);

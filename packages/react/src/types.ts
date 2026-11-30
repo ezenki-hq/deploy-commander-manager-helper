@@ -4,6 +4,7 @@ import type {
   CoreActions,
   SectionActionsProps as CoreSectionActionsProps,
   SectionActionMap,
+  RunActionOptions,
   SectionData,
 } from "@ezenki/deploy-commander-manager-sdk-core";
 import type { ReactNode, Ref } from "react";
@@ -16,6 +17,8 @@ export type {
   SectionAction,
   SectionActionContext,
   SectionActionMap,
+  RunActionOptions,
+  RunActionProps,
   SectionActionVariant,
   SectionData,
   SectionDataLoader,
@@ -30,6 +33,7 @@ export type ConfigurationSectionProps<TData extends object> = {
   description?: ReactNode;
   children(context: ConfigurationSectionContext<TData>): ReactNode;
   actions?: SectionActionMap<NoInfer<TData>>;
+  runAction?: RunActionOptions<NoInfer<TData>>;
   coreActions?: CoreActions;
   readOnly?: boolean;
   loading?: boolean;
@@ -38,9 +42,11 @@ export type ConfigurationSectionProps<TData extends object> = {
   className?: string;
 } & SectionData<TData>;
 
-export type SectionActionsProps<TData extends object> = CoreSectionActionsProps<TData>;
+export type SectionActionsProps<TData extends object> =
+  CoreSectionActionsProps<TData>;
 
-export type ReactSectionActionsInternalProps<TData extends object> = SectionActionsProps<TData>;
+export type ReactSectionActionsInternalProps<TData extends object> =
+  SectionActionsProps<TData>;
 
 export interface ConfigurationGroupProps {
   children: ReactNode;

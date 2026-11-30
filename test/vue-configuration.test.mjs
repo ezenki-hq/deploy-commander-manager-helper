@@ -19,6 +19,8 @@ const {
   ConfigurationSection,
   SectionActions,
   SectionStatus,
+  RunAction,
+  LatestRunEvent,
 } = await import("../packages/vue/dist/index.js");
 
 afterEach(() => globalThis.document.body.replaceChildren());
@@ -28,6 +30,72 @@ test("Vue package exports the four configuration components", () => {
   assert.equal(typeof SectionActions, "object");
   assert.equal(typeof SectionStatus, "object");
   assert.equal(typeof ConfigurationGroup, "object");
+});
+
+test("Vue standalone run action selects one manager action", () => {
+  const wrapper = mount(RunAction, { props: { data: {}, lastRun: null, selectAction: () => ({ label: "Install", execute() {} }) } });
+  assert.equal(wrapper.get("button").text(), "Install");
+  wrapper.unmount();
+});
+
+test("Vue section swaps the selected run action and passes current typed data", async () => {
+  const received = [];
+  const selectAction = (lastRun) => ({
+    label: lastRun ? "Tear down" : "Install",
+    execute: ({ data }) => received.push(data.name),
+  });
+  const wrapper = mount(ConfigurationSection, {
+    props: {
+      title: "Cache",
+      sectionData: { initialData: { name: "Dumb Cache" } },
+      actions: { inspect: { label: "Inspect", execute() {} } },
+      runAction: { lastRun: null, selectAction },
+    },
+    slots: { default: ({ data }) => Vue.h("p", data.name) },
+  });
+  assert.ok(wrapper.findAll("button").some((button) => button.text() === "Install"));
+  await wrapper.setProps({
+    runAction: { lastRun: { action: "setup", status: 2 }, selectAction },
+  });
+  assert.equal(wrapper.findAll("button").map((button) => button.text()).join(" "), "Inspect Tear down");
+  await wrapper.findAll("button").find((button) => button.text() === "Tear down").trigger("click");
+  assert.deepEqual(received, ["Dumb Cache"]);
+});
+
+test("Vue latest event follows queue changes and releases its subscription", async () => {
+  const listeners = new Map();
+  const events = new Map();
+  const source = {
+    getLatestEvent: (queue) => events.get(queue),
+    subscribe: (queue, listener) => { listeners.set(queue, listener); return () => listeners.delete(queue); },
+  };
+  const wrapper = mount(LatestRunEvent, { props: { source } });
+  assert.equal(wrapper.find('[role="status"]').exists(), false);
+  events.set(undefined, { run_id: "default", message: "Default ready" });
+  listeners.get(undefined)();
+  await Vue.nextTick();
+  assert.equal(wrapper.get('[role="status"]').text(), "Default ready");
+  await wrapper.setProps({ queue: "release" });
+  assert.equal(listeners.has(undefined), false);
+  assert.equal(listeners.has("release"), true);
+  events.set("release", { run_id: "named", message: "Named ready" });
+  listeners.get("release")();
+  await Vue.nextTick();
+  assert.equal(wrapper.get('[role="status"]').text(), "Named ready");
+  const secondListeners = new Map();
+  const secondSource = {
+    getLatestEvent: () => undefined,
+    subscribe: (queue, listener) => {
+      secondListeners.set(queue, listener);
+      return () => secondListeners.delete(queue);
+    },
+  };
+  await wrapper.setProps({ source: secondSource });
+  assert.equal(wrapper.find('[role="status"]').exists(), false);
+  assert.equal(listeners.has("release"), false);
+  assert.equal(secondListeners.has("release"), true);
+  wrapper.unmount();
+  assert.equal(secondListeners.has("release"), false);
 });
 
 test("typed scoped slots render description and controlled edits feed current action data", async () => {

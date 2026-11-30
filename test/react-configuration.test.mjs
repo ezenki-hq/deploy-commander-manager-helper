@@ -21,7 +21,10 @@ const {
   ConfigurationSection,
   SectionActions,
   SectionStatus,
+  RunAction,
+  LatestRunEvent,
 } = await import("../packages/react/dist/index.js");
+const { createRunEventSource } = await import("../packages/core/dist/run-events.js");
 
 afterEach(() => cleanup());
 
@@ -183,4 +186,132 @@ test("configuration group supports its responsive two-column variant", () => {
   ));
   assert.equal(container.firstElementChild.className, "dcmsdk-group dcmsdk-group-two");
   assert.equal(screen.getByText("One").textContent, "One");
+});
+
+test("configuration section and standalone run action render the manager-selected action", () => {
+  const lastRun = { action: "setup", status: 2 };
+  const selectAction = (run) => ({ label: run ? "Tear down" : "Install", execute: () => {} });
+  const { rerender } = render(React.createElement(ConfigurationSection, {
+    title: "Cache",
+    initialData: {},
+    runAction: { lastRun, selectAction },
+    children: () => null,
+  }));
+  assert.ok(screen.getByRole("button", { name: "Tear down" }));
+  rerender(React.createElement(RunAction, { data: {}, lastRun: null, selectAction }));
+  assert.ok(screen.getByRole("button", { name: "Install" }));
+});
+
+test("selected section action shares pending, loading, and read-only rules with static actions", async () => {
+  let finish;
+  const runAction = {
+    lastRun: null,
+    selectAction: () => ({
+      label: "Install",
+      allowInReadOnly: true,
+      execute: () => new Promise((resolve) => { finish = resolve; }),
+    }),
+  };
+  const props = {
+    title: "Cache",
+    initialData: {},
+    actions: { inspect: { label: "Inspect", execute: () => {} } },
+    runAction,
+    children: () => null,
+  };
+  const view = render(React.createElement(ConfigurationSection, props));
+  const install = screen.getByRole("button", { name: "Install" });
+  fireEvent.click(install);
+  assert.equal(screen.getByRole("button", { name: "Inspect" }).disabled, true);
+  await React.act(async () => {
+    finish();
+    await Promise.resolve();
+  });
+  view.rerender(React.createElement(ConfigurationSection, { ...props, loading: true }));
+  assert.equal(screen.getByRole("button", { name: "Install" }).disabled, true);
+  assert.equal(screen.getByRole("button", { name: "Inspect" }).disabled, true);
+  view.rerender(React.createElement(ConfigurationSection, { ...props, readOnly: true }));
+  assert.equal(screen.getByRole("button", { name: "Install" }).disabled, false);
+  assert.equal(screen.queryByRole("button", { name: "Inspect" }), null);
+});
+
+test("a section replaces the selected action when lastRun changes and passes current data", async () => {
+  const received = [];
+  const selectAction = (lastRun) => ({
+    label: lastRun ? "Tear down" : "Install",
+    execute: ({ data }) => received.push(data.name),
+  });
+  const props = {
+    title: "Cache",
+    initialData: { name: "Dumb Cache" },
+    actions: { inspect: { label: "Inspect", execute: () => {} } },
+    children: ({ data }) => React.createElement("p", null, data.name),
+  };
+  const view = render(
+    React.createElement(ConfigurationSection, {
+      ...props,
+      runAction: { lastRun: null, selectAction },
+    }),
+  );
+  assert.ok(screen.getByRole("button", { name: "Install" }));
+  view.rerender(
+    React.createElement(ConfigurationSection, {
+      ...props,
+      runAction: {
+        lastRun: { action: "setup", status: 2 },
+        selectAction,
+      },
+    }),
+  );
+  assert.ok(screen.getByRole("button", { name: "Tear down" }));
+  assert.ok(screen.getByRole("button", { name: "Inspect" }));
+  await React.act(async () => {
+    fireEvent.click(screen.getByRole("button", { name: "Tear down" }));
+    await Promise.resolve();
+  });
+  assert.deepEqual(received, ["Dumb Cache"]);
+});
+
+test("latest run event stays hidden until the selected queue receives an event", async () => {
+  let listener;
+  let latest;
+  const source = {
+    subscribe: (_queue, callback) => { listener = callback; return () => { listener = undefined; }; },
+    getLatestEvent: () => latest,
+  };
+  render(React.createElement(LatestRunEvent, { source }));
+  assert.equal(screen.queryByRole("status"), null);
+  await React.act(async () => { latest = { run_id: "run", message: "Ready" }; listener(); });
+  assert.equal(screen.getByRole("status").textContent, "Ready");
+});
+
+test("latest run event follows exact queue and source changes and detaches old listeners", async () => {
+  const makeSource = () => createRunEventSource(async (id) => ({
+    id,
+    sub_queue: id === "named" ? "main" : undefined,
+  }));
+  const first = makeSource();
+  const second = makeSource();
+  const view = render(React.createElement(LatestRunEvent, { source: first }));
+  await React.act(async () => {
+    await first.receive({ eventType: "run-update", data: { type: "event", payload: { run_id: "default", message: "Default ready" } } });
+  });
+  assert.equal(screen.getByRole("status").textContent, "Default ready");
+  view.rerender(React.createElement(LatestRunEvent, { source: first, queue: "main" }));
+  assert.equal(screen.queryByRole("status"), null);
+  await React.act(async () => {
+    await first.receive({ eventType: "run-update", data: { type: "event", payload: { run_id: "named", message: "Named ready" } } });
+  });
+  assert.equal(screen.getByRole("status").textContent, "Named ready");
+  view.rerender(React.createElement(LatestRunEvent, { source: second, queue: "main" }));
+  assert.equal(screen.queryByRole("status"), null);
+  await React.act(async () => {
+    await first.receive({ eventType: "run-update", data: { type: "event", payload: { run_id: "named", message: "Stale source" } } });
+  });
+  assert.equal(screen.queryByRole("status"), null);
+  await React.act(async () => {
+    await second.receive({ eventType: "run-update", data: { type: "event", payload: { run_id: "named", message: "Fresh source" } } });
+  });
+  assert.equal(screen.getByRole("status").textContent, "Fresh source");
+  view.unmount();
 });

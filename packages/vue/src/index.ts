@@ -6,11 +6,29 @@ import SectionStatus from "./SectionStatus.vue";
 import ConnectionSection from "./ConnectionSection.vue";
 import CreateConnectionSection from "./CreateConnectionSection.vue";
 import ManagerInvocationSection from "./ManagerInvocationSection.vue";
-
-export { ConfigurationGroup, ConfigurationSection, SectionActions, SectionStatus, ConnectionSection, CreateConnectionSection, ManagerInvocationSection };
+import LatestRunEvent from "./LatestRunEvent.vue";
+import RunAction from "./RunAction.vue";
+export {
+  ConfigurationGroup,
+  ConfigurationSection,
+  SectionActions,
+  SectionStatus,
+  ConnectionSection,
+  CreateConnectionSection,
+  ManagerInvocationSection,
+  LatestRunEvent,
+  RunAction,
+};
 export type * from "./connection-types.js";
-export type { VueManagerInvocationSectionProps, VueManagerInvocationSectionSlots } from "./connection-types.js";
-export type { ManagerInvocationDefinition, ManagerInvocationError, ManagerInvocationCalledContext } from "@ezenki/deploy-commander-manager-sdk-core";
+export type {
+  VueManagerInvocationSectionProps,
+  VueManagerInvocationSectionSlots,
+} from "./connection-types.js";
+export type {
+  ManagerInvocationDefinition,
+  ManagerInvocationError,
+  ManagerInvocationCalledContext,
+} from "@ezenki/deploy-commander-manager-sdk-core";
 export type {
   VueConfigurationGroupProps,
   VueConfigurationSectionHandle,
@@ -18,7 +36,9 @@ export type {
   VueConfigurationSectionSlots,
   VueSectionActionsProps,
   VueSectionStatusProps,
+  VueLatestRunEventProps,
 } from "./types.js";
+export type { VueLatestRunEventProps as LatestRunEventProps } from "./types.js";
 export type {
   ConfigurationGroupOptions,
   ConfigurationSectionContext,
@@ -35,5 +55,12 @@ export type {
   SectionStatusProps,
   SectionStatusState,
   UncontrolledSectionData,
+  RunActionOptions,
+  RunActionProps,
 } from "@ezenki/deploy-commander-manager-sdk-core/configuration";
-export type { CoreActions } from "@ezenki/deploy-commander-manager-sdk-core";
+export type {
+  CoreActions,
+  RunEventInput,
+  RunEventSource,
+  RunEventSnapshot,
+} from "@ezenki/deploy-commander-manager-sdk-core";

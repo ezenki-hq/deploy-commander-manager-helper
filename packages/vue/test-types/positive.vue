@@ -6,23 +6,71 @@ import {
   CreateConnectionSection,
   ManagerInvocationSection,
   ConfigurationSection,
+  RunAction,
   type ConfigurationSectionHandle,
   type SectionActionMap,
 } from "@ezenki/deploy-commander-manager-sdk-vue";
-import type { ManagerInvocationDefinition, ResourceProviderInterfaces } from "@ezenki/deploy-commander-manager-sdk-vue";
+import type {
+  ManagerInvocationDefinition,
+  ResourceProviderInterfaces,
+} from "@ezenki/deploy-commander-manager-sdk-vue";
 
-interface Profile { name: string; enabled: boolean }
+interface Profile {
+  name: string;
+  enabled: boolean;
+}
 const section = ref<ConfigurationSectionHandle<Profile> | null>(null);
 const actions: SectionActionMap<Profile> = {
-  enable: { label: "Enable", execute: ({ data }) => { void data.enabled; } },
+  enable: {
+    label: "Enable",
+    execute: ({ data }) => {
+      void data.enabled;
+    },
+  },
 };
-interface Settings { database: string }
-const providerInterfaces = { createConnection: { initialSettings: () => ({ database: "" }), onCreateConnection: (settings: Settings) => ({ metadata: { database: settings.database } }) } } satisfies ResourceProviderInterfaces<Settings>;
+const selectRunAction = (
+  run: import("@ezenki/deploy-commander-manager-sdk-core").RunSummary | null,
+) => ({
+  label: run ? "Tear down" : "Install",
+  execute: ({
+    data,
+  }: {
+    data: Profile;
+    coreActions:
+      | import("@ezenki/deploy-commander-manager-sdk-core").CoreActions
+      | undefined;
+  }) => {
+    void data.name;
+  },
+});
+interface Settings {
+  database: string;
+}
+const providerInterfaces = {
+  createConnection: {
+    initialSettings: () => ({ database: "" }),
+    onCreateConnection: (settings: Settings) => ({
+      metadata: { database: settings.database },
+    }),
+  },
+} satisfies ResourceProviderInterfaces<Settings>;
 const wire = {} as import("@ezenki/deploy-commander-installer-interface").Wire;
-const invocationDefinition: ManagerInvocationDefinition<{ resourceId: string }, { accepted: boolean }> = { parseMetadata: (value) => ({ resourceId: String((value as { resourceId: unknown }).resourceId) }) };
+const invocationDefinition: ManagerInvocationDefinition<
+  { resourceId: string },
+  { accepted: boolean }
+> = {
+  parseMetadata: (value) => ({
+    resourceId: String((value as { resourceId: unknown }).resourceId),
+  }),
+};
 </script>
 
 <template>
+  <RunAction
+    :data="{ name: 'sample', enabled: true }"
+    :last-run="null"
+    :select-action="selectRunAction"
+  />
   <ConfigurationSection
     ref="section"
     title="Profile"
@@ -36,8 +84,10 @@ const invocationDefinition: ManagerInvocationDefinition<{ resourceId: string }, 
       <input
         :value="data.name"
         :disabled="readOnly || loading"
-        @input="setData({ ...data, name: ($event.target as HTMLInputElement).value })"
-      >
+        @input="
+          setData({ ...data, name: ($event.target as HTMLInputElement).value })
+        "
+      />
     </template>
   </ConfigurationSection>
   <ConnectionSection
@@ -46,10 +96,7 @@ const invocationDefinition: ManagerInvocationDefinition<{ resourceId: string }, 
     :selection="{ initialData: { connectionIds: [] } }"
     :max-connections="2"
   />
-  <ManagerInvocationSection
-    :wire="wire"
-    :definition="invocationDefinition"
-  >
+  <ManagerInvocationSection :wire="wire" :definition="invocationDefinition">
     <template #standalone>
       <p>Standalone</p>
     </template>
@@ -62,8 +109,13 @@ const invocationDefinition: ManagerInvocationDefinition<{ resourceId: string }, 
         <template #default="{ data, setData }">
           <input
             :value="data.database"
-            @input="setData({ ...data, database: ($event.target as HTMLInputElement).value })"
-          >
+            @input="
+              setData({
+                ...data,
+                database: ($event.target as HTMLInputElement).value,
+              })
+            "
+          />
         </template>
       </CreateConnectionSection>
     </template>

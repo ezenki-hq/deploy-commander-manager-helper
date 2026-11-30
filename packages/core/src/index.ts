@@ -1,5 +1,11 @@
 export { createCoreActions } from "./actions.js";
 export * from "./configuration/index.js";
+export { createRunEventSource, formatRunEvent } from "./run-events.js";
+export type {
+  RunEventInput,
+  RunEventSource,
+  RunEventSnapshot,
+} from "./run-events.js";
 export * from "./connections/index.js";
 export * from "./invocation/index.js";
 export type {

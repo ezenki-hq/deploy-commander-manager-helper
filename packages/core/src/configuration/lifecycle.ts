@@ -45,13 +45,16 @@ export function getSectionActionState<TData extends object>(
   data: Readonly<TData>,
   options: { readOnly?: boolean; disabled?: boolean } = {},
 ): { visible: boolean; disabled: boolean } {
-  const visible = typeof action.visible === "function"
-    ? action.visible(data)
-    : action.visible ?? true;
-  const readOnlyHidden = options.readOnly === true && action.allowInReadOnly !== true;
-  const actionDisabled = typeof action.disabled === "function"
-    ? action.disabled(data)
-    : action.disabled ?? false;
+  const visible =
+    typeof action.visible === "function"
+      ? action.visible(data)
+      : (action.visible ?? true);
+  const readOnlyHidden =
+    options.readOnly === true && action.allowInReadOnly !== true;
+  const actionDisabled =
+    typeof action.disabled === "function"
+      ? action.disabled(data)
+      : (action.disabled ?? false);
 
   return {
     visible: visible && !readOnlyHidden,
@@ -88,10 +91,12 @@ export function createSectionActionRunner(
 }
 
 export function formatSectionError(error: unknown): string {
-  if (error instanceof Error && error.message.trim().length > 0) return error.message;
+  if (error instanceof Error && error.message.trim().length > 0)
+    return error.message;
   if (typeof error === "object" && error !== null && "message" in error) {
     const message = error.message;
-    if (typeof message === "string" && message.trim().length > 0) return message;
+    if (typeof message === "string" && message.trim().length > 0)
+      return message;
   }
   return FALLBACK_ERROR;
 }

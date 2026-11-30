@@ -1,24 +1,33 @@
 <script lang="ts" generics="TData extends object">
   import { untrack } from "svelte";
-  import { runSectionLoader } from "@ezenki/deploy-commander-manager-sdk-core/configuration";
+  import {
+    composeSectionActions,
+    runSectionLoader,
+  } from "@ezenki/deploy-commander-manager-sdk-core/configuration";
   import type { SectionStatusState } from "@ezenki/deploy-commander-manager-sdk-core/configuration";
   import SectionActions from "./SectionActions.svelte";
   import SectionStatus from "./SectionStatus.svelte";
   import type { SvelteConfigurationSectionProps } from "./types.js";
 
   let props: SvelteConfigurationSectionProps<TData> = $props();
-  let internalData = $state<TData | undefined>(untrack(() => "initialData" in props ? props.initialData : undefined));
+  let internalData = $state<TData | undefined>(
+    untrack(() => ("initialData" in props ? props.initialData : undefined)),
+  );
   let internalLoading = $state(false);
   let loadError = $state<unknown>();
   let cancelLoad: (() => void) | undefined;
   const headingId = $props.id();
 
-  let data = $derived(typeof props.onDataChange === "function" ? props.data : internalData);
+  let data = $derived(
+    typeof props.onDataChange === "function" ? props.data : internalData,
+  );
   let loading = $derived(props.loading === true || internalLoading);
-  let visibleError = $derived(props.error !== undefined ? props.error : loadError);
-  let currentStatus = $derived<SectionStatusState>(loading
-    ? { kind: "loading" }
-    : { kind: "error", error: visibleError });
+  let visibleError = $derived(
+    props.error !== undefined ? props.error : loadError,
+  );
+  let currentStatus = $derived<SectionStatusState>(
+    loading ? { kind: "loading" } : { kind: "error", error: visibleError },
+  );
 
   export function setData(next: TData): void {
     if (typeof props.onDataChange === "function") {
@@ -64,10 +73,13 @@
       if (cancelLoad === cancel) cancelLoad = undefined;
     };
   });
-
 </script>
 
-<section class={`dcmsdk-section${props.className ? ` ${props.className}` : ""}`} aria-labelledby={headingId} aria-busy={loading}>
+<section
+  class={`dcmsdk-section${props.className ? ` ${props.className}` : ""}`}
+  aria-labelledby={headingId}
+  aria-busy={loading}
+>
   <header class="dcmsdk-section-header">
     <h2 id={headingId} class="dcmsdk-section-title">{props.title}</h2>
     {#if props.descriptionContent || props.description}
@@ -77,17 +89,25 @@
     {/if}
   </header>
   {#if data !== undefined}
-    <fieldset class="dcmsdk-section-body min-w-0 border-0 p-0" disabled={props.readOnly}>
-      {@render props.children({ data, setData: setBodyData, readOnly: props.readOnly === true, loading })}
+    <fieldset
+      class="dcmsdk-section-body min-w-0 border-0 p-0"
+      disabled={props.readOnly}
+    >
+      {@render props.children({
+        data,
+        setData: setBodyData,
+        readOnly: props.readOnly === true,
+        loading,
+      })}
     </fieldset>
   {/if}
   {#if loading || visibleError !== undefined}
     <SectionStatus status={currentStatus} />
   {/if}
-  {#if data !== undefined && props.actions}
+  {#if data !== undefined && (props.actions || props.runAction)}
     <SectionActions
-      data={data}
-      actions={props.actions}
+      {data}
+      actions={composeSectionActions(props.actions, props.runAction)!}
       coreActions={props.coreActions}
       readOnly={props.readOnly}
       disabled={loading}

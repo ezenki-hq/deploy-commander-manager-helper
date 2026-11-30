@@ -8,6 +8,19 @@ import {
   getSectionActionState,
   runSectionLoader,
 } from "../packages/core/dist/configuration/lifecycle.js";
+import { composeSectionActions } from "../packages/core/dist/configuration/run-action.js";
+
+test("run action composition retains colliding static actions", () => {
+  const staticAction = { label: "Static", execute() {} };
+  const selectedAction = { label: "Selected", execute() {} };
+  const result = composeSectionActions({ runAction: staticAction, "runAction:selected:1": staticAction }, {
+    lastRun: null,
+    selectAction: () => selectedAction,
+  });
+  assert.equal(result.runAction, staticAction);
+  assert.equal(result["runAction:selected:1"], staticAction);
+  assert.equal(result["runAction:selected:2"], selectedAction);
+});
 
 test("action state evaluates visibility, disabled conditions and read-only opt-in", () => {
   const data = { configured: true };

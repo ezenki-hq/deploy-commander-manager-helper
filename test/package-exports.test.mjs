@@ -9,16 +9,22 @@ const repositoryRoot = resolve(dirname(fileURLToPath(import.meta.url)), "..");
 test("core package exposes actions and shared connection/invocation lifecycles", async () => {
   const core = await import("@ezenki/deploy-commander-manager-sdk-core");
   for (const name of ["createCoreActions", "createConnectionConsumerActions", "openConnectionProviderSession", "createConnectionSelectionController", "openManagerInvocationSession"]) assert.equal(typeof core[name], "function");
+  assert.equal(typeof core.createRunEventSource, "function");
+  assert.equal(typeof core.formatRunEvent, "function");
 });
 
 test("React package exposes configuration, connection, and invocation components", async () => {
   const react = await import("@ezenki/deploy-commander-manager-sdk-react");
-  for (const name of ["ConfigurationSection", "ConnectionSection", "CreateConnectionSection", "ManagerInvocationSection"]) assert.equal(typeof react[name], "function");
+  for (const name of ["ConfigurationSection", "ConnectionSection", "CreateConnectionSection", "ManagerInvocationSection", "RunAction", "LatestRunEvent"]) assert.equal(typeof react[name], "function");
+  const entry = await readFile(resolve(repositoryRoot, "packages/react/src/index.ts"), "utf8");
+  for (const name of ["RunActionProps", "LatestRunEventProps"]) assert.ok(entry.includes(name));
 });
 
 test("Vue package exposes configuration, connection, and invocation components", async () => {
   const vue = await import("@ezenki/deploy-commander-manager-sdk-vue");
-  for (const name of ["ConfigurationSection", "ConnectionSection", "CreateConnectionSection", "ManagerInvocationSection"]) assert.ok(vue[name]);
+  for (const name of ["ConfigurationSection", "ConnectionSection", "CreateConnectionSection", "ManagerInvocationSection", "RunAction", "LatestRunEvent"]) assert.ok(vue[name]);
+  const entry = await readFile(resolve(repositoryRoot, "packages/vue/src/index.ts"), "utf8");
+  for (const name of ["RunActionOptions", "RunActionProps", "LatestRunEventProps"]) assert.ok(entry.includes(name));
 });
 
 test("svelte package exposes a compiler-aware Svelte entry point", async () => {
@@ -26,7 +32,7 @@ test("svelte package exposes a compiler-aware Svelte entry point", async () => {
   assert.equal(manifest.exports["."].svelte, "./dist/index.js");
   assert.equal(manifest.exports["."].types, "./dist/index.d.ts");
   const entry = await readFile(resolve(repositoryRoot, "packages/svelte/src/index.ts"), "utf8");
-  for (const name of ["ConnectionSection", "CreateConnectionSection", "ManagerInvocationSection"]) assert.ok(entry.includes(name));
+  for (const name of ["ConnectionSection", "CreateConnectionSection", "ManagerInvocationSection", "RunAction", "LatestRunEvent", "RunActionOptions", "RunActionProps", "LatestRunEventProps"]) assert.ok(entry.includes(name));
 });
 
 test("angular package exposes an importable entry point", async () => {
@@ -34,5 +40,5 @@ test("angular package exposes an importable entry point", async () => {
   assert.ok(manifest.exports["."].default.endsWith(".mjs"));
   assert.equal(manifest.exports["./styles.css"].default, "./styles.css");
   const entry = await readFile(resolve(repositoryRoot, "packages/angular/src/index.ts"), "utf8");
-  for (const name of ["ConnectionSection", "CreateConnectionSection", "CreateConnectionSectionBody", "ManagerInvocationSection", "ManagerInvocationCalledBody"]) assert.ok(entry.includes(name));
+  for (const name of ["ConnectionSection", "CreateConnectionSection", "CreateConnectionSectionBody", "ManagerInvocationSection", "ManagerInvocationCalledBody", "RunAction", "LatestRunEvent", "RunActionOptions", "RunActionProps", "LatestRunEventProps"]) assert.ok(entry.includes(name));
 });

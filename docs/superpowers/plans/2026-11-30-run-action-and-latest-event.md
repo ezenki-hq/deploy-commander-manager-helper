@@ -44,11 +44,11 @@
 - `composeSectionActions<TData>(actions?: SectionActionMap<TData>, runAction?: RunActionOptions<TData>): SectionActionMap<TData> | undefined`. Preserve static keys and use a free key for the selected action.
 - All `ConfigurationSection` adapters accept `runAction?: RunActionOptions<NoInfer<TData>>` and export `RunAction`, `RunActionOptions`, and `RunActionProps` from their roots. Angular uses `<dcmsdk-run-action>` with `[lastRun]` and `[selectAction]` inputs.
 
-- [ ] Add failing checks. Core composition passes `null` on empty history, gives the same snapshot to the selector, retains a colliding `runAction` static key, and adds at most one selected action. Native tests render a static `Inspect` alongside `Install`, replace `Install` with `Tear down` on a run change, invoke the selected action with the latest typed data, and cover standalone rendering. In React, assert that clicking a deferred selected action disables `Inspect` until it settles, and that section loading and read-only rules also apply. Fixtures accept a selector returning an action for the section's data type and reject one requiring incompatible data. Update the component export assertions.
-- [ ] Run `npm run compile` and the configuration tests, or the four type-fixture scripts once their compiled imports exist. Confirm the new expectations fail for the missing contract or component.
-- [ ] Implement and export the shared contract, then wire each section and standalone adapter through the existing `SectionActions` renderer. In a section, keep one action runner for both kinds of buttons and keep that instance mounted across selection changes whenever an action source and section data are present. Forward section data, `coreActions`, `readOnly`, and `loading` as the existing actions do.
-- [ ] Run `npm run typecheck && npm test`. Confirm the positive and negative fixture suites and all native configuration tests pass.
-- [ ] Commit the run action contract, adapters, and tests together.
+- [x] Add failing checks. Core composition passes `null` on empty history, gives the same snapshot to the selector, retains a colliding `runAction` static key, and adds at most one selected action. Native tests render a static `Inspect` alongside `Install`, replace `Install` with `Tear down` on a run change, invoke the selected action with the latest typed data, and cover standalone rendering. In React, assert that clicking a deferred selected action disables `Inspect` until it settles, and that section loading and read-only rules also apply. Fixtures accept a selector returning an action for the section's data type and reject one requiring incompatible data. Update the component export assertions.
+- [x] Run `npm run compile` and the configuration tests, or the four type-fixture scripts once their compiled imports exist. Confirm the new expectations fail for the missing contract or component.
+- [x] Implement and export the shared contract, then wire each section and standalone adapter through the existing `SectionActions` renderer. In a section, keep one action runner for both kinds of buttons and keep that instance mounted across selection changes whenever an action source and section data are present. Forward section data, `coreActions`, `readOnly`, and `loading` as the existing actions do.
+- [x] Run `npm run typecheck && npm test`. Confirm the positive and negative fixture suites and all native configuration tests pass.
+- [x] Commit the run action contract, adapters, and tests together.
 
 ## Task 2 — Queue-aware live event source
 
@@ -63,11 +63,11 @@
 - `RunEventSource` exposes `receive(event: Events.InterfaceEvent): Promise<void>`, `getLatestEvent(queue?: string): Events.RunEventData | undefined`, and `subscribe(queue: string | undefined, onChange: () => void): () => void`. The subscription notifies on an attributed run start or an accepted structured update for that queue. Its return value removes the listener.
 - `LatestRunEventProps` has `source: RunEventSource`, `queue?: string`, and `className?: string`. `formatRunEvent(event: Events.RunEventData): string` supplies shared display text.
 
-- [ ] Add `node:test` cases for an empty source, `run-start` notification without display, log exclusion, exact `main` and default separation, one lookup for concurrent updates to one run, late lookup completion across different runs, duplicate and older sequence suppression, missing sequence delivery, lookup failure followed by retry, mismatched lookup ID, unsubscribe, and independent source instances. Assert the provided event message and phase fallback are preserved.
-- [ ] Run `node --test test/run-events.test.mjs` and confirm the missing source fails the new tests.
-- [ ] Resolve the run ID from `data.id` or `data.payload.run_id`. Use the authoritative lookup to associate the event with a queue. Deduplicate in-flight lookups and cache successful queue associations. Drop failed or mismatched results without rejecting the wire callback and let another notification retry. Track receipt order across lookups and the greatest observed sequence per run. For events with no sequence, use receipt order. Retain one received event per queue. Use the message when nonblank, then phase and known status where available, then `Run event received`.
-- [ ] Run `npm run compile -w @ezenki/deploy-commander-manager-sdk-core && node --test test/run-events.test.mjs` and confirm all source cases pass.
-- [ ] Commit the core event source and tests.
+- [x] Add `node:test` cases for an empty source, `run-start` notification without display, log exclusion, exact `main` and default separation, one lookup for concurrent updates to one run, late lookup completion across different runs, duplicate and older sequence suppression, missing sequence delivery, lookup failure followed by retry, mismatched lookup ID, unsubscribe, and independent source instances. Assert the provided event message and phase fallback are preserved.
+- [x] Run `node --test test/run-events.test.mjs` and confirm the missing source fails the new tests.
+- [x] Resolve the run ID from `data.id` or `data.payload.run_id`. Use the authoritative lookup to associate the event with a queue. Deduplicate in-flight lookups and cache successful queue associations. Drop failed or mismatched results without rejecting the wire callback and let another notification retry. Track receipt order across lookups and the greatest observed sequence per run. For events with no sequence, use receipt order. Retain one received event per queue. Use the message when nonblank, then phase and known status where available, then `Run event received`.
+- [x] Run `npm run compile -w @ezenki/deploy-commander-manager-sdk-core && node --test test/run-events.test.mjs` and confirm all source cases pass.
+- [x] Commit the core event source and tests.
 
 ## Task 3 — Latest event adapters
 
@@ -81,11 +81,11 @@
 
 - All four package roots expose `LatestRunEvent` and `LatestRunEventProps`. Angular uses `<dcmsdk-latest-run-event>` with `[source]` and optional `[queue]`.
 
-- [ ] Add native tests that start with no status element, deliver `Ready` to the default queue, switch to a named queue with its own event, replace the source with an empty one, and verify old subscriptions are detached on source change and unmount. Update package export assertions.
-- [ ] Compile and run the affected configuration tests to confirm the missing component fails the new expectations.
-- [ ] Render `formatRunEvent(source.getLatestEvent(queue))` in a polite status element only when a snapshot exists. Use each framework's subscription lifecycle. Always read the current source and queue's snapshot when rendering and clean up the previous subscription when either input changes. Keep wire creation outside the components.
-- [ ] Run `npm test` and confirm all four adapters pass their native tests and export checks.
-- [ ] Commit the event components and tests.
+- [x] Add native tests that start with no status element, deliver `Ready` to the default queue, switch to a named queue with its own event, replace the source with an empty one, and verify old subscriptions are detached on source change and unmount. Update package export assertions.
+- [x] Compile and run the affected configuration tests to confirm the missing component fails the new expectations.
+- [x] Render `formatRunEvent(source.getLatestEvent(queue))` in a polite status element only when a snapshot exists. Use each framework's subscription lifecycle. Always read the current source and queue's snapshot when rendering and clean up the previous subscription when either input changes. Keep wire creation outside the components.
+- [x] Run `npm test` and confirm all four adapters pass their native tests and export checks.
+- [x] Commit the event components and tests.
 
 ## Task 4 — Dumb Cache integration
 
@@ -101,11 +101,11 @@
 - `readCacheLastRun(wire: Wire): Promise<RunSummary | null>` reads checked `getRuns` pages with `sort: "-created_at"`, advancing by returned item count. `selectCacheRunAction(lastRun: RunSummary | null, startRun: (config: StartRunConfig) => Promise<void>): SectionAction<Record<string, never>> | null` uses the published status constants and the existing deployment inputs.
 - `CacheDeploymentSection` takes `{ wire: Wire; events: RunEventSource }` and renders `ConfigurationSection` with the built-in `runAction` and `LatestRunEvent` for the default queue.
 
-- [ ] Add recording-wire tests for complete installation and teardown transitions, including both active and both failed actions, unknown action or status, initial read failure, and exact setup/teardown requests on click only. Mock a shorter first page of named-queue runs and assert the next page is scanned for the default run. Test an accepted start followed by a stale read, an event for another queue, and a missed terminal event recovered by polling. Verify the event body stays hidden until listener delivery and survives a history refresh. Extend the root test to exercise the wire event callback and disposal. Keep existing called-mode coverage passing.
-- [ ] Run `npm test --workspace=@ezenki/dumb-cache-manager` and confirm the integration tests fail on the missing behavior.
-- [ ] Bind the source to the shared wire and mount the deployment section only from Dumb Cache's standalone branch. Reject nonprogressing and mismatched pages. Reconcile state on mount and default-queue notifications and poll every 2 seconds while active or waiting for history to observe an accepted start. Discard stale request results on a newer refresh, accepted start, or unmount. Keep the submitted action disabled from acceptance until its checked run appears. When latest history is still stale, look up the accepted run by ID through the checked caller. Use only authoritative run summaries for terminal transitions. Surface history and action errors through existing section status presentation.
-- [ ] Run `npm run build:examples && npm run test:examples` and verify both example managers compile and pass tests. Confirm only Dumb Cache takes on the run-selection policy.
-- [ ] Commit the integration and usage documentation.
+- [x] Add recording-wire tests for complete installation and teardown transitions, including both active and both failed actions, unknown action or status, initial read failure, and exact setup/teardown requests on click only. Mock a shorter first page of named-queue runs and assert the next page is scanned for the default run. Test an accepted start followed by a stale read, an event for another queue, and a missed terminal event recovered by polling. Verify the event body stays hidden until listener delivery and survives a history refresh. Extend the root test to exercise the wire event callback and disposal. Keep existing called-mode coverage passing.
+- [x] Run `npm test --workspace=@ezenki/dumb-cache-manager` and confirm the integration tests fail on the missing behavior.
+- [x] Bind the source to the shared wire and mount the deployment section only from Dumb Cache's standalone branch. Reject nonprogressing and mismatched pages. Reconcile state on mount and default-queue notifications and poll every 2 seconds while active or waiting for history to observe an accepted start. Discard stale request results on a newer refresh, accepted start, or unmount. Keep the submitted action disabled from acceptance until its checked run appears. When latest history is still stale, look up the accepted run by ID through the checked caller. Use only authoritative run summaries for terminal transitions. Surface history and action errors through existing section status presentation.
+- [x] Run `npm run build:examples && npm run test:examples` and verify both example managers compile and pass tests. Confirm only Dumb Cache takes on the run-selection policy.
+- [x] Commit the integration and usage documentation.
 
 ## Task 5 — Prettier and final verification
 
@@ -114,8 +114,8 @@
 - Root `package.json`, `package-lock.json`, `.prettierrc.json`, and `.prettierignore`.
 - Supported tracked files under `packages/`, `examples/managers/` and `styles/`, including both managers and `examples/managers/shared`.
 
-- [ ] Add Prettier and `prettier-plugin-svelte` as root development dependencies. Configure Svelte support, double quotes, and semicolons to match the existing TypeScript convention. Add `format` and `format:check` scripts over `packages examples/managers styles`. Ignore generated `dist`, `test-dist`, `.svelte-kit`, dependency directories, and lockfiles. Retain the lockfile changes required for the formatter dependencies.
-- [ ] Run `npm run format:check` before applying the formatter and confirm it identifies existing differences in the SDK and reference managers.
-- [ ] Run `npm run format` and inspect the diff to confirm generated files and unrelated example applications are excluded. Commit the formatter and formatting separately from the functional changes.
-- [ ] Use Node 22.12+ on Node 22 or Node 24+. Run `npm ci`, `npm run build`, `npm run format:check`, and `git diff --check`. All must exit zero. Confirm generated outputs do not become formatting inputs after the build.
-- [ ] Compare the complete diff with the approved design and all tasks. Verify the button table, both placement APIs, queue event behavior, and both example managers' formatting. Record any unverified live Deploy Commander behavior and worktree merge status in the final handoff.
+- [x] Add Prettier and `prettier-plugin-svelte` as root development dependencies. Configure Svelte support, double quotes, and semicolons to match the existing TypeScript convention. Add `format` and `format:check` scripts over `packages examples/managers styles`. Ignore generated `dist`, `test-dist`, `.svelte-kit`, dependency directories, and lockfiles. Retain the lockfile changes required for the formatter dependencies.
+- [x] Run `npm run format:check` before applying the formatter and confirm it identifies existing differences in the SDK and reference managers. The initial check found parser and existing formatting issues, which were fixed before the final format pass.
+- [x] Run `npm run format` and inspect the diff to confirm generated files and unrelated example applications are excluded. Formatter and formatting changes were committed separately in `b28a0b0`, `5c9a731`, and `edd365f`.
+- [x] Use Node 22.12+ on Node 22 or Node 24+. Run `npm ci`, `npm run build`, `npm run format:check`, and `git diff --check`. All commands passed. Generated outputs remain ignored by the formatter.
+- [x] Compare the complete diff with the approved design and all tasks. Verify the button table, both placement APIs, queue event behavior, and both example managers' formatting. The build, formatter check, and diff check pass; live Deploy Commander behavior was not exercised. No worktree was used.

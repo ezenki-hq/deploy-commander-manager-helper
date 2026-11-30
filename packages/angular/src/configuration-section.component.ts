@@ -10,7 +10,10 @@ import {
   input,
   signal,
 } from "@angular/core";
-import { runSectionLoader } from "@ezenki/deploy-commander-manager-sdk-core/configuration";
+import {
+  composeSectionActions,
+  runSectionLoader,
+} from "@ezenki/deploy-commander-manager-sdk-core/configuration";
 import type {
   ControlledSectionData,
   SectionActionMap,
@@ -45,12 +48,18 @@ let nextSectionId = 0;
         }
       </header>
       @if (data(); as currentData) {
-        <fieldset class="dcmsdk-section-body min-w-0 border-0 p-0" [disabled]="readOnly()">
+        <fieldset
+          class="dcmsdk-section-body min-w-0 border-0 p-0"
+          [disabled]="readOnly()"
+        >
           <ng-container
-            *ngTemplateOutlet="body?.template ?? null; context: templateContext()"
+            *ngTemplateOutlet="
+              body?.template ?? null;
+              context: templateContext()
+            "
           />
         </fieldset>
-        @if (actions(); as currentActions) {
+        @if (currentActions(); as currentActions) {
           <dcmsdk-section-actions
             [data]="currentData"
             [actions]="currentActions"
@@ -72,6 +81,15 @@ export class ConfigurationSection<TData extends object> {
   readonly id = input<string>();
   readonly sectionData = input.required<SectionData<TData>>();
   readonly actions = input<SectionActionMap<NoInfer<TData>>>();
+  readonly runAction =
+    input<
+      import("@ezenki/deploy-commander-manager-sdk-core/configuration").RunActionOptions<
+        NoInfer<TData>
+      >
+    >();
+  readonly currentActions = computed(() =>
+    composeSectionActions(this.actions(), this.runAction()),
+  );
   readonly coreActions = input<CoreActions>();
   readonly readOnly = input(false);
   readonly loading = input(false);
@@ -87,18 +105,30 @@ export class ConfigurationSection<TData extends object> {
   private readonly loadError = signal<unknown>(undefined);
   private cancelLoad: (() => void) | undefined;
 
-  readonly headingId = computed(() => this.id() ?? `dcmsdk-section-${++nextSectionId}`);
-  readonly sectionClass = computed(() => `dcmsdk-section${this.className() ? ` ${this.className()}` : ""}`);
+  readonly headingId = computed(
+    () => this.id() ?? `dcmsdk-section-${++nextSectionId}`,
+  );
+  readonly sectionClass = computed(
+    () => `dcmsdk-section${this.className() ? ` ${this.className()}` : ""}`,
+  );
   readonly data = computed(() => {
     const value = this.sectionData();
     return this.isControlled(value) ? value.data : this.internalData();
   });
-  readonly loadingState = computed(() => this.loading() || this.internalLoading());
-  readonly visibleError = computed(() => this.error() !== undefined ? this.error() : this.loadError());
-  readonly sectionStatus = computed<SectionStatusState>(() => this.loadingState()
-    ? { kind: "loading" }
-    : { kind: "error", error: this.visibleError() });
-  readonly templateContext = computed<ConfigurationSectionTemplateContext<TData>>(() => {
+  readonly loadingState = computed(
+    () => this.loading() || this.internalLoading(),
+  );
+  readonly visibleError = computed(() =>
+    this.error() !== undefined ? this.error() : this.loadError(),
+  );
+  readonly sectionStatus = computed<SectionStatusState>(() =>
+    this.loadingState()
+      ? { kind: "loading" }
+      : { kind: "error", error: this.visibleError() },
+  );
+  readonly templateContext = computed<
+    ConfigurationSectionTemplateContext<TData>
+  >(() => {
     const data = this.data();
     return {
       $implicit: {
@@ -109,15 +139,23 @@ export class ConfigurationSection<TData extends object> {
       },
     };
   });
-  private readonly loader = computed<SectionDataLoader<TData> | undefined>(() => {
-    const value = this.sectionData();
-    return !this.isControlled(value) && "loadData" in value ? value.loadData : undefined;
-  });
+  private readonly loader = computed<SectionDataLoader<TData> | undefined>(
+    () => {
+      const value = this.sectionData();
+      return !this.isControlled(value) && "loadData" in value
+        ? value.loadData
+        : undefined;
+    },
+  );
 
   constructor() {
     effect(() => {
       const value = this.sectionData();
-      if (!this.isControlled(value) && this.internalData() === undefined && value.initialData !== undefined) {
+      if (
+        !this.isControlled(value) &&
+        this.internalData() === undefined &&
+        value.initialData !== undefined
+      ) {
         this.internalData.set(value.initialData);
       }
     });
@@ -169,7 +207,9 @@ export class ConfigurationSection<TData extends object> {
     this.setData(next);
   }
 
-  private isControlled(value: SectionData<TData>): value is ControlledSectionData<TData> {
+  private isControlled(
+    value: SectionData<TData>,
+  ): value is ControlledSectionData<TData> {
     return typeof value.onDataChange === "function";
   }
 }

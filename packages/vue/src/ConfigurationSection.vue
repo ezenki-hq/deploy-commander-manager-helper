@@ -1,6 +1,17 @@
 <script setup lang="ts" generic="TData extends object">
-import { computed, onBeforeUnmount, onMounted, ref, shallowRef, useId, watch } from "vue";
-import { runSectionLoader } from "@ezenki/deploy-commander-manager-sdk-core/configuration";
+import {
+  computed,
+  onBeforeUnmount,
+  onMounted,
+  ref,
+  shallowRef,
+  useId,
+  watch,
+} from "vue";
+import {
+  composeSectionActions,
+  runSectionLoader,
+} from "@ezenki/deploy-commander-manager-sdk-core/configuration";
 import type {
   ControlledSectionData,
   ConfigurationSectionHandle,
@@ -9,13 +20,18 @@ import type {
 } from "@ezenki/deploy-commander-manager-sdk-core/configuration";
 import SectionActions from "./SectionActions.vue";
 import SectionStatus from "./SectionStatus.vue";
-import type { VueConfigurationSectionProps, VueConfigurationSectionSlots } from "./types.js";
+import type {
+  VueConfigurationSectionProps,
+  VueConfigurationSectionSlots,
+} from "./types.js";
 
 const props = defineProps<VueConfigurationSectionProps<TData>>();
 defineSlots<VueConfigurationSectionSlots<TData>>();
 
 const internalData = shallowRef<TData | undefined>(
-  "initialData" in props.sectionData ? props.sectionData.initialData : undefined,
+  "initialData" in props.sectionData
+    ? props.sectionData.initialData
+    : undefined,
 );
 const internalLoading = ref(false);
 const loadError = shallowRef<unknown>();
@@ -23,13 +39,17 @@ const mounted = ref(false);
 const headingId = useId();
 let cancelLoad: (() => void) | undefined;
 
-function isControlledData(value: SectionData<TData>): value is ControlledSectionData<TData> {
+function isControlledData(
+  value: SectionData<TData>,
+): value is ControlledSectionData<TData> {
   return typeof value.onDataChange === "function";
 }
 
-const data = computed(() => isControlledData(props.sectionData)
-  ? props.sectionData.data
-  : internalData.value);
+const data = computed(() =>
+  isControlledData(props.sectionData)
+    ? props.sectionData.data
+    : internalData.value,
+);
 const loader = computed(() => {
   const sectionData = props.sectionData;
   return !isControlledData(sectionData) && "loadData" in sectionData
@@ -37,10 +57,14 @@ const loader = computed(() => {
     : undefined;
 });
 const loading = computed(() => props.loading === true || internalLoading.value);
-const visibleError = computed(() => props.error !== undefined ? props.error : loadError.value);
-const status = computed<SectionStatusState>(() => loading.value
-  ? { kind: "loading" }
-  : { kind: "error", error: visibleError.value });
+const visibleError = computed(() =>
+  props.error !== undefined ? props.error : loadError.value,
+);
+const status = computed<SectionStatusState>(() =>
+  loading.value
+    ? { kind: "loading" }
+    : { kind: "error", error: visibleError.value },
+);
 
 function setData(next: TData): void {
   if (isControlledData(props.sectionData)) {
@@ -107,10 +131,7 @@ defineExpose<ConfigurationSectionHandle<TData>>({ setData });
     :aria-busy="loading"
   >
     <header class="dcmsdk-section-header">
-      <h2
-        :id="headingId"
-        class="dcmsdk-section-title"
-      >
+      <h2 :id="headingId" class="dcmsdk-section-title">
         {{ props.title }}
       </h2>
       <div
@@ -139,9 +160,9 @@ defineExpose<ConfigurationSectionHandle<TData>>({ setData });
       :status="status"
     />
     <SectionActions
-      v-if="data !== undefined && props.actions"
+      v-if="data !== undefined && (props.actions || props.runAction)"
       :data="data"
-      :actions="props.actions"
+      :actions="composeSectionActions(props.actions, props.runAction)!"
       :core-actions="props.coreActions"
       :read-only="props.readOnly"
       :disabled="loading"

@@ -27,11 +27,15 @@ export type {
 export type { CoreActions } from "@ezenki/deploy-commander-manager-sdk-core";
 
 export type SvelteConfigurationSectionProps<TData extends object> =
-  SectionOptions<TData> & SectionData<TData> & {
-    description?: string;
-    descriptionContent?: Snippet;
-    children: Snippet<[ConfigurationSectionContext<TData>]>
-  };
+  SectionOptions<TData> &
+    SectionData<TData> & {
+      description?: string;
+      runAction?: import("@ezenki/deploy-commander-manager-sdk-core/configuration").RunActionOptions<
+        NoInfer<TData>
+      >;
+      descriptionContent?: Snippet;
+      children: Snippet<[ConfigurationSectionContext<TData>]>;
+    };
 
 export interface SvelteSectionActionsProps<TData extends object> {
   data: TData;
@@ -44,6 +48,12 @@ export interface SvelteSectionActionsProps<TData extends object> {
 
 export interface SvelteSectionStatusProps {
   status: SectionStatusState;
+  className?: string;
+}
+
+export interface SvelteLatestRunEventProps {
+  source: import("@ezenki/deploy-commander-manager-sdk-core").RunEventSource;
+  queue?: string;
   className?: string;
 }
 

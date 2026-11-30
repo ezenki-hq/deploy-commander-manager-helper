@@ -1,4 +1,10 @@
-export { createSectionActionRunner, formatSectionError, getSectionActionState, runSectionLoader } from "./lifecycle.js";
+export {
+  createSectionActionRunner,
+  formatSectionError,
+  getSectionActionState,
+  runSectionLoader,
+} from "./lifecycle.js";
+export { composeSectionActions } from "./run-action.js";
 export type {
   ConfigurationGroupOptions,
   ConfigurationSectionContext,
@@ -11,6 +17,8 @@ export type {
   SectionActionState,
   SectionActionStatusListener,
   SectionActionVariant,
+  RunActionOptions,
+  RunActionProps,
   SectionActionsProps,
   SectionData,
   SectionDataLoader,

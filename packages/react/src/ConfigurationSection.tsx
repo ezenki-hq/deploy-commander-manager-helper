@@ -1,10 +1,22 @@
-import { useCallback, useEffect, useId, useImperativeHandle, useRef, useState } from "react";
-import { runSectionLoader } from "@ezenki/deploy-commander-manager-sdk-core/configuration";
+import {
+  useCallback,
+  useEffect,
+  useId,
+  useImperativeHandle,
+  useRef,
+  useState,
+} from "react";
+import {
+  composeSectionActions,
+  runSectionLoader,
+} from "@ezenki/deploy-commander-manager-sdk-core/configuration";
 import { SectionActionsContent } from "./SectionActions.js";
 import { SectionStatus } from "./SectionStatus.js";
 import type { ConfigurationSectionProps } from "./types.js";
 
-export function ConfigurationSection<TData extends object>(props: ConfigurationSectionProps<TData>) {
+export function ConfigurationSection<TData extends object>(
+  props: ConfigurationSectionProps<TData>,
+) {
   const isControlled = typeof props.onDataChange === "function";
   const [internalData, setInternalData] = useState<TData | undefined>(() =>
     "initialData" in props ? props.initialData : undefined,
@@ -31,10 +43,13 @@ export function ConfigurationSection<TData extends object>(props: ConfigurationS
     setInternalData(next);
   }, []);
 
-  const setBodyData = useCallback((next: TData) => {
-    if (propsRef.current.readOnly) return;
-    setData(next);
-  }, [setData]);
+  const setBodyData = useCallback(
+    (next: TData) => {
+      if (propsRef.current.readOnly) return;
+      setData(next);
+    },
+    [setData],
+  );
 
   useImperativeHandle(props.ref, () => ({ setData }), [setData]);
 
@@ -75,19 +90,33 @@ export function ConfigurationSection<TData extends object>(props: ConfigurationS
       aria-busy={loading}
     >
       <header className="dcmsdk-section-header">
-        <h2 className="dcmsdk-section-title" id={headingId}>{props.title}</h2>
-        {props.description && <div className="dcmsdk-section-description">{props.description}</div>}
+        <h2 className="dcmsdk-section-title" id={headingId}>
+          {props.title}
+        </h2>
+        {props.description && (
+          <div className="dcmsdk-section-description">{props.description}</div>
+        )}
       </header>
       {data !== undefined && (
-        <fieldset className="dcmsdk-section-body min-w-0 border-0 p-0" disabled={props.readOnly}>
-          {props.children({ data, setData: setBodyData, readOnly: props.readOnly === true, loading })}
+        <fieldset
+          className="dcmsdk-section-body min-w-0 border-0 p-0"
+          disabled={props.readOnly}
+        >
+          {props.children({
+            data,
+            setData: setBodyData,
+            readOnly: props.readOnly === true,
+            loading,
+          })}
         </fieldset>
       )}
-      {(loading || visibleError !== undefined) && <SectionStatus status={status} />}
-      {data !== undefined && props.actions && (
+      {(loading || visibleError !== undefined) && (
+        <SectionStatus status={status} />
+      )}
+      {data !== undefined && (props.actions || props.runAction) && (
         <SectionActionsContent
           data={data}
-          actions={props.actions}
+          actions={composeSectionActions(props.actions, props.runAction)!}
           coreActions={props.coreActions}
           readOnly={props.readOnly}
           disabled={loading}

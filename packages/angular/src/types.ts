@@ -26,9 +26,13 @@ export type {
 } from "@ezenki/deploy-commander-manager-sdk-core/configuration";
 export type { CoreActions } from "@ezenki/deploy-commander-manager-sdk-core";
 
-export interface AngularConfigurationSectionOptions<TData extends object>
-  extends SectionOptions<TData> {
+export interface AngularConfigurationSectionOptions<
+  TData extends object,
+> extends SectionOptions<TData> {
   description?: string;
+  runAction?: import("@ezenki/deploy-commander-manager-sdk-core/configuration").RunActionOptions<
+    NoInfer<TData>
+  >;
   sectionData: SectionData<TData>;
 }
 
@@ -47,6 +51,12 @@ export interface AngularSectionActionsOptions<TData extends object> {
 
 export interface AngularSectionStatusOptions {
   status: SectionStatusState;
+  className?: string;
+}
+
+export interface AngularLatestRunEventOptions {
+  source: import("@ezenki/deploy-commander-manager-sdk-core").RunEventSource;
+  queue?: string;
   className?: string;
 }
 

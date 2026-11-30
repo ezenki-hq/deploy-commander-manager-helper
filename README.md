@@ -173,6 +173,8 @@ const actions: SectionActionMap<Settings> = {
 
 Pass `actions` and `coreActions` to a section. Actions support `visible`, `disabled`, `variant` (`primary`, `secondary`, `danger`, `ghost`), and `allowInReadOnly`. They receive the freshest section data. Managers decide whether an action saves to Deploy Commander resources, connections, runs, or elsewhere; the SDK UI itself performs no persistence. Do not add manager database storage when Deploy Commander resources, connections, runs, history, labels, or frontend state can represent the data.
 
+Pass `runAction={{ lastRun, selectAction }}` to a configuration section to select one additional action from the latest run, or use the standalone `RunAction` component with the same inputs. The selector returns a normal section action or `null`. `LatestRunEvent` subscribes to a shared run event source and stays hidden until a structured event arrives for its queue. The default queue is selected when `queue` is omitted. Build a source with the core `createRunEventSource` and forward events from `createWire` to its `receive` method. Add `npm run format` and `npm run format:check` to format and check the SDK packages and example managers.
+
 ### Styling and themes
 
 Import the package's public `styles.css` subpath once in the application. The generated stylesheet is included in the package, so consumers do not need Tailwind installed, configured, or scanning SDK source files. The shared `dcmsdk-` classes cover sections, fields, inputs, action buttons and variants, status messages, and responsive groups. A group uses one column by default and supports `columns={2}` (or its framework equivalent) at wide viewports. Framework consumers can place these classes on their own fields for a consistent look.
