@@ -8,9 +8,12 @@ export function SectionStatus({ status, className = "" }: SectionStatusProps) {
     loading: "Loading configuration…",
     pending: `${status.kind === "pending" ? status.label : "Operation"} in progress…`,
     success: `${status.kind === "success" ? status.label : "Operation"} complete`,
-    error: status.kind === "error"
-      ? [status.label, formatSectionError(status.error)].filter(Boolean).join(": ")
-      : "The operation could not be completed.",
+    error:
+      status.kind === "error"
+        ? [status.label, formatSectionError(status.error)]
+            .filter(Boolean)
+            .join(": ")
+        : "The operation could not be completed.",
   };
   const kind = status.kind;
   const message = messages[kind];

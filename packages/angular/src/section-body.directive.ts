@@ -8,9 +8,12 @@ import type { ConfigurationSection } from "./configuration-section.component.js"
   standalone: true,
 })
 export class ConfigurationSectionBody<TData extends object> {
-  readonly dcmsdkSectionBodyFor: InputSignal<ConfigurationSection<TData>> = input.required<ConfigurationSection<TData>>();
+  readonly dcmsdkSectionBodyFor: InputSignal<ConfigurationSection<TData>> =
+    input.required<ConfigurationSection<TData>>();
 
-  constructor(readonly template: TemplateRef<ConfigurationSectionTemplateContext<TData>>) {}
+  constructor(
+    readonly template: TemplateRef<ConfigurationSectionTemplateContext<TData>>,
+  ) {}
 
   static ngTemplateContextGuard<TData extends object>(
     directive: ConfigurationSectionBody<TData>,

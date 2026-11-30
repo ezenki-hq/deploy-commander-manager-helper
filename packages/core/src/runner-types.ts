@@ -1,4 +1,7 @@
-import type { JSONValue, Labels } from "@ezenki/deploy-commander-installer-interface";
+import type {
+  JSONValue,
+  Labels,
+} from "@ezenki/deploy-commander-installer-interface";
 
 export interface RunnerMetadata {
   values_version?: 1 | null;
@@ -52,7 +55,8 @@ export interface RunnerLongRunningService extends RunnerServiceFields {
   fail_runner?: never;
 }
 
-export interface RunnerOneTimeService extends RunnerServiceFields, RunnerJobOutput {
+export interface RunnerOneTimeService
+  extends RunnerServiceFields, RunnerJobOutput {
   role: "runner";
   depends_on?: string[] | null;
   fail_runner?: RunnerFailureService | null;
@@ -60,7 +64,8 @@ export interface RunnerOneTimeService extends RunnerServiceFields, RunnerJobOutp
   health_check?: never;
 }
 
-export interface RunnerFailureService extends RunnerServiceFields, RunnerJobOutput {
+export interface RunnerFailureService
+  extends RunnerServiceFields, RunnerJobOutput {
   role?: "runner" | null;
   depends_on?: never;
   fail_runner?: never;
@@ -149,7 +154,12 @@ export interface RunnerConnectionRemove {
 
 export type RunnerSecretOwner =
   | { kind: "manager" | "run"; id?: never; name?: never; service?: never }
-  | { kind: "resource" | "connection"; id: string; name?: never; service?: never }
+  | {
+      kind: "resource" | "connection";
+      id: string;
+      name?: never;
+      service?: never;
+    }
   | { kind: "resource"; service: string; name: string; id?: never }
   | { kind: "connection"; name: string; id?: never; service?: never };
 

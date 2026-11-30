@@ -19,7 +19,9 @@
     "build": "npm run lint && npm run typecheck && npm test && npm run build:examples && npm run test:examples",
     "build:examples": "npm run build --workspaces --if-present --workspace=@ezenki/dumb-cache-manager --workspace=@ezenki/dumb-cache-setter-manager",
     "publish:managers": "npm run publish:manager --workspace=@ezenki/dumb-cache-manager && npm run publish:manager --workspace=@ezenki/dumb-cache-setter-manager",
-    "test:examples": "npm test --workspace=@ezenki/dumb-cache-manager && npm test --workspace=@ezenki/dumb-cache-setter-manager"
+    "test:examples": "npm test --workspace=@ezenki/dumb-cache-manager && npm test --workspace=@ezenki/dumb-cache-setter-manager",
+    "format": "prettier --write \"packages/**/*\" \"examples/managers/**/*\" \"styles/**/*\"",
+    "format:check": "prettier --check \"packages/**/*\" \"examples/managers/**/*\" \"styles/**/*\""
   },
   "devDependencies": {
     "@angular/common": "^21.2.26",
@@ -43,6 +45,8 @@
     "eslint-plugin-vue": "^10.12.1",
     "jsdom": "^26.1.0",
     "ng-packagr": "^21.2.7",
+    "prettier": "^3.10.1",
+    "prettier-plugin-svelte": "^4.2.0",
     "react": "^19.3.1",
     "react-dom": "^19.3.1",
     "svelte-check": "^4.7.8",

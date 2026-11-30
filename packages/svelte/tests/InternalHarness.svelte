@@ -6,7 +6,9 @@
     SectionDataLoader,
   } from "@ezenki/deploy-commander-manager-sdk-svelte";
 
-  interface Profile { name: string }
+  interface Profile {
+    name: string;
+  }
   let {
     loadData,
     readOnly = false,
@@ -37,4 +39,6 @@
   {/snippet}
 </ConfigurationSection>
 
-<button type="button" onclick={() => section.setData({ name: "host update" })}>Host update</button>
+<button type="button" onclick={() => section.setData({ name: "host update" })}>
+  Host update
+</button>

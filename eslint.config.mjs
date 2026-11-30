@@ -26,4 +26,13 @@ export default tseslint.config(
       },
     },
   },
+  {
+    files: ["**/*.vue"],
+    rules: {
+      "vue/html-indent": "off",
+      "vue/html-closing-bracket-newline": "off",
+      "vue/html-self-closing": "off",
+      "vue/max-attributes-per-line": "off",
+    },
+  },
 );

@@ -1,10 +1,20 @@
-import { ChangeDetectionStrategy, Component, computed, input, signal } from "@angular/core";
+import {
+  ChangeDetectionStrategy,
+  Component,
+  computed,
+  input,
+  signal,
+} from "@angular/core";
 import {
   createSectionActionRunner,
   getSectionActionState,
 } from "@ezenki/deploy-commander-manager-sdk-core/configuration";
 import type { CoreActions } from "@ezenki/deploy-commander-manager-sdk-core";
-import type { SectionAction, SectionActionMap, SectionStatusState } from "@ezenki/deploy-commander-manager-sdk-core/configuration";
+import type {
+  SectionAction,
+  SectionActionMap,
+  SectionStatusState,
+} from "@ezenki/deploy-commander-manager-sdk-core/configuration";
 import { SectionStatus } from "./section-status.component.js";
 
 @Component({
@@ -17,11 +27,16 @@ import { SectionStatus } from "./section-status.component.js";
       <div [class]="actionsClass()">
         @for (entry of visibleActions(); track entry.key) {
           <button
-            [class]="'dcmsdk-button dcmsdk-button-' + (entry.action.variant ?? 'secondary')"
+            [class]="
+              'dcmsdk-button dcmsdk-button-' +
+              (entry.action.variant ?? 'secondary')
+            "
             type="button"
             [disabled]="entry.state.disabled"
             (click)="runAction(entry.action)"
-          >{{ entry.action.label }}</button>
+          >
+            {{ entry.action.label }}
+          </button>
         }
       </div>
     }
@@ -42,17 +57,23 @@ export class SectionActions<TData extends object> {
     this.pending.set(status.kind === "pending");
   });
 
-  readonly visibleActions = computed(() => Object.entries(this.actions()).flatMap(([key, action]) => {
-    const state = getSectionActionState(action, this.data(), {
-      readOnly: this.readOnly(),
-      disabled: this.disabled() || this.pending(),
-    });
-    return state.visible ? [{ key, action, state }] : [];
-  }));
-  readonly actionsClass = computed(() => `dcmsdk-actions${this.className() ? ` ${this.className()}` : ""}`);
+  readonly visibleActions = computed(() =>
+    Object.entries(this.actions()).flatMap(([key, action]) => {
+      const state = getSectionActionState(action, this.data(), {
+        readOnly: this.readOnly(),
+        disabled: this.disabled() || this.pending(),
+      });
+      return state.visible ? [{ key, action, state }] : [];
+    }),
+  );
+  readonly actionsClass = computed(
+    () => `dcmsdk-actions${this.className() ? ` ${this.className()}` : ""}`,
+  );
 
   runAction(action: SectionAction<TData>): void {
     const data = this.data();
-    void this.runner.run(action.label, () => action.execute({ data, coreActions: this.coreActions() }));
+    void this.runner.run(action.label, () =>
+      action.execute({ data, coreActions: this.coreActions() }),
+    );
   }
 }

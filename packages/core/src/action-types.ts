@@ -1,4 +1,7 @@
-import type { JSONValue, RPC } from "@ezenki/deploy-commander-installer-interface";
+import type {
+  JSONValue,
+  RPC,
+} from "@ezenki/deploy-commander-installer-interface";
 import type { RunnerMetadata } from "./runner-types.js";
 
 export type ResourceFilters = RPC.GetResourcesOptions;

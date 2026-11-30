@@ -15,16 +15,22 @@
     pending = next.kind === "pending";
   });
 
-  function actionState(action: SvelteSectionActionsProps<TData>["actions"][string]) {
+  function actionState(
+    action: SvelteSectionActionsProps<TData>["actions"][string],
+  ) {
     return getSectionActionState(action, props.data, {
       readOnly: props.readOnly,
       disabled: props.disabled === true || pending,
     });
   }
 
-  function runAction(action: SvelteSectionActionsProps<TData>["actions"][string]): void {
+  function runAction(
+    action: SvelteSectionActionsProps<TData>["actions"][string],
+  ): void {
     const snapshot = props.data;
-    void runner.run(action.label, () => action.execute({ data: snapshot, coreActions: props.coreActions }));
+    void runner.run(action.label, () =>
+      action.execute({ data: snapshot, coreActions: props.coreActions }),
+    );
   }
 </script>
 

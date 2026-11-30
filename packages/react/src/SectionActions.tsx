@@ -3,11 +3,19 @@ import {
   createSectionActionRunner,
   getSectionActionState,
 } from "@ezenki/deploy-commander-manager-sdk-core/configuration";
-import type { SectionActionRunner, SectionStatusState } from "@ezenki/deploy-commander-manager-sdk-core/configuration";
+import type {
+  SectionActionRunner,
+  SectionStatusState,
+} from "@ezenki/deploy-commander-manager-sdk-core/configuration";
 import { SectionStatus } from "./SectionStatus.js";
-import type { ReactSectionActionsInternalProps, SectionActionsProps } from "./types.js";
+import type {
+  ReactSectionActionsInternalProps,
+  SectionActionsProps,
+} from "./types.js";
 
-export function SectionActions<TData extends object>(props: SectionActionsProps<TData>) {
+export function SectionActions<TData extends object>(
+  props: SectionActionsProps<TData>,
+) {
   return <SectionActionsContent {...props} />;
 }
 
@@ -26,7 +34,10 @@ export function SectionActionsContent<TData extends object>({
   }
 
   const entries = Object.entries(actions).flatMap(([key, action]) => {
-    const actionState = getSectionActionState(action, data, { readOnly, disabled: disabled || runnerRef.current?.pending });
+    const actionState = getSectionActionState(action, data, {
+      readOnly,
+      disabled: disabled || runnerRef.current?.pending,
+    });
     if (!actionState.visible) return [];
 
     const variant = action.variant ?? "secondary";
@@ -52,7 +63,11 @@ export function SectionActionsContent<TData extends object>({
 
   return (
     <>
-      {entries.length > 0 && <div className={`dcmsdk-actions${className ? ` ${className}` : ""}`}>{entries}</div>}
+      {entries.length > 0 && (
+        <div className={`dcmsdk-actions${className ? ` ${className}` : ""}`}>
+          {entries}
+        </div>
+      )}
       <SectionStatus status={status} />
     </>
   );

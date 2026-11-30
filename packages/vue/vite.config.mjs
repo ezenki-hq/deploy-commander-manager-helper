@@ -14,7 +14,9 @@ export default defineConfig({
       fileName: "index",
     },
     rollupOptions: {
-      external: (id) => id === "vue" || id.startsWith("@ezenki/deploy-commander-manager-sdk-core"),
+      external: (id) =>
+        id === "vue" ||
+        id.startsWith("@ezenki/deploy-commander-manager-sdk-core"),
     },
   },
 });

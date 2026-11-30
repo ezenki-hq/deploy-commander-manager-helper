@@ -1,4 +1,9 @@
-import { ChangeDetectionStrategy, Component, computed, input } from "@angular/core";
+import {
+  ChangeDetectionStrategy,
+  Component,
+  computed,
+  input,
+} from "@angular/core";
 import { formatSectionError } from "@ezenki/deploy-commander-manager-sdk-core/configuration";
 import type { SectionStatusState } from "@ezenki/deploy-commander-manager-sdk-core/configuration";
 
@@ -7,12 +12,14 @@ import type { SectionStatusState } from "@ezenki/deploy-commander-manager-sdk-co
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
-    @if (status().kind !== 'idle') {
+    @if (status().kind !== "idle") {
       <div
         [class]="statusClass()"
         [attr.role]="isError() ? 'alert' : 'status'"
         [attr.aria-live]="isError() ? 'assertive' : 'polite'"
-      >{{ message() }}</div>
+      >
+        {{ message() }}
+      </div>
     }
   `,
 })
@@ -23,11 +30,18 @@ export class SectionStatus {
   readonly message = computed(() => {
     const status = this.status();
     switch (status.kind) {
-      case "idle": return "";
-      case "loading": return "Loading configuration…";
-      case "pending": return `${status.label} in progress…`;
-      case "success": return `${status.label} complete`;
-      case "error": return [status.label, formatSectionError(status.error)].filter(Boolean).join(": ");
+      case "idle":
+        return "";
+      case "loading":
+        return "Loading configuration…";
+      case "pending":
+        return `${status.label} in progress…`;
+      case "success":
+        return `${status.label} complete`;
+      case "error":
+        return [status.label, formatSectionError(status.error)]
+          .filter(Boolean)
+          .join(": ");
     }
   });
   readonly statusClass = computed(() => {
