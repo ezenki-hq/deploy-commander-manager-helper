@@ -29,14 +29,17 @@ test("selection controller defaults capacity to one and supports multiple IDs wh
 
 test("last resource query wins and dispose suppresses late state callbacks", async () => {
   const pending = [];
-  const actions = { getResources(query) { return new Promise((resolve) => pending.push({ query, resolve })); }, async getConnections() { return []; }, async getConnection(id) { return connection(id); }, async requestConnection() { return { kind: "cancelled" }; }, async deleteConnection() {} };
+  const actions = { getResources(query) { return new Promise((resolve) => pending.push({ query, resolve })); }, async getConnections(id) { return [connection(`connection-${id}`, id)]; }, async getConnection(id) { return connection(id); }, async requestConnection() { return { kind: "cancelled" }; }, async deleteConnection() {} };
   const states = [];
+  const changes = [];
   const controller = createConnectionSelectionController(actions, (next) => states.push(next));
-  controller.configure({ resource: { filters: { type: "first" } }, initialData: { connectionIds: [] } });
-  controller.configure({ resource: { filters: { type: "second" } }, initialData: { connectionIds: [] } });
+  controller.configure({ resource: { filters: { type: "first" } }, autoSelectSingleConnection: true, initialData: { connectionIds: [] }, onSelectionChange: (ids) => changes.push(ids) });
+  controller.configure({ resource: { filters: { type: "second" } }, autoSelectSingleConnection: true, initialData: { connectionIds: [] }, onSelectionChange: (ids) => changes.push(ids) });
   pending[1].resolve([resource("r2")]); await tick();
   pending[0].resolve([resource("r1")]); await tick();
   assert.equal(states.at(-1).resources[0].id, "r2");
+  assert.deepEqual(changes, [["connection-r2"]]);
+  assert.deepEqual(states.at(-1).connectionIds, ["connection-r2"]);
   const count = states.length;
   controller.dispose();
   await tick();
@@ -59,4 +62,92 @@ test("child completion respects controlled selection updates made while it is op
   assert.deepEqual(state.connectionIds, ["c1"]);
   assert.match(state.notice, /capacity/);
   controller.dispose();
+});
+
+test("auto-selects only one unselected row when opted in", async () => {
+  const resources = [resource("r1"), resource("r2"), resource("r3")];
+  const rowsByResource = new Map([
+    ["r1", [connection("only", "r1")]],
+    ["r2", []],
+    ["r3", [connection("first", "r3"), connection("second", "r3")]],
+  ]);
+  const changes = [];
+  let requests = 0;
+  let state;
+  let selectedIds = [];
+  let controller;
+  const actions = {
+    async getResources() { return resources; },
+    async getConnections(id) { return rowsByResource.get(id); },
+    async getConnection(id) { return connection(id); },
+    async requestConnection() { requests++; return { kind: "cancelled" }; },
+    async deleteConnection() {},
+  };
+  controller = createConnectionSelectionController(actions, (next) => { state = next; });
+  const configure = () => controller.configure({
+    resource: { filters: {} },
+    autoSelectSingleConnection: true,
+    data: { connectionIds: selectedIds },
+    onDataChange(value) { changes.push(value); selectedIds = value.connectionIds; configure(); },
+  });
+  configure();
+  await tick();
+  assert.deepEqual(state.connectionIds, ["only"]);
+  assert.deepEqual(changes, [{ connectionIds: ["only"] }]);
+  assert.equal(requests, 0);
+
+  controller.chooseResource("r2");
+  await tick();
+  assert.deepEqual(state.connectionIds, ["only"]);
+  controller.chooseResource("r3");
+  await tick();
+  assert.deepEqual(state.connectionIds, ["only"]);
+  controller.dispose();
+});
+
+test("auto-selection respects existing selection, opt-out, and explicit removal across revisits", async () => {
+  const rowsByResource = new Map([
+    ["r1", [connection("c1")]],
+    ["r2", []],
+  ]);
+  const actions = {
+    async getResources() { return [resource("r1"), resource("r2")]; },
+    async getConnections(id) { return rowsByResource.get(id); },
+    async getConnection(id) { return connection(id); },
+    async requestConnection() { return { kind: "cancelled" }; },
+    async deleteConnection() {},
+  };
+  let state;
+  const controlled = createConnectionSelectionController(actions, (next) => { state = next; });
+  controlled.configure({ resource: { resourceId: "r1" }, autoSelectSingleConnection: true, data: { connectionIds: ["c1"] }, onDataChange() {} });
+  await tick();
+  assert.deepEqual(state.connectionIds, ["c1"]);
+  controlled.dispose();
+
+  const local = createConnectionSelectionController(actions, (next) => { state = next; });
+  local.configure({ resource: { resourceId: "r1" }, initialData: { connectionIds: [] } });
+  await tick();
+  assert.deepEqual(state.connectionIds, []);
+  local.dispose();
+
+  const autoLocal = createConnectionSelectionController(actions, (next) => { state = next; });
+  autoLocal.configure({ resource: { resourceId: "r1" }, autoSelectSingleConnection: true, initialData: { connectionIds: [] } });
+  await tick();
+  assert.deepEqual(state.connectionIds, ["c1"]);
+  autoLocal.remove("c1");
+  assert.deepEqual(state.connectionIds, []);
+  autoLocal.chooseResource("r2");
+  await tick();
+  autoLocal.chooseResource("r1");
+  await tick();
+  assert.deepEqual(state.connectionIds, []);
+  autoLocal.select("c1");
+  assert.deepEqual(state.connectionIds, ["c1"]);
+  autoLocal.remove("c1");
+  autoLocal.chooseResource("r2");
+  await tick();
+  autoLocal.chooseResource("r1");
+  await tick();
+  assert.deepEqual(state.connectionIds, []);
+  autoLocal.dispose();
 });

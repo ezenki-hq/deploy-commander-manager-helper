@@ -19,6 +19,7 @@ export function createConnectionSelectionController(
   let internalIds: readonly string[] = [];
   let internalInitialized = false;
   const verified = new Map<string, ConnectionSummary>();
+  const autoSelectionSuppressed = new Set<string>();
   let loading = false;
   let status: SectionStatusState = { kind: "idle" };
   let notice: string | undefined;
@@ -65,6 +66,7 @@ export function createConnectionSelectionController(
       else resourceId = resources[0]?.id;
       if (resourceId) await loadRows(resourceId, token);
       if (disposed || token !== generation) return;
+      if (resourceId) autoSelectSingleConnection(resourceId, token);
       loading = false;
       emit();
     } catch (error) {
@@ -80,6 +82,20 @@ export function createConnectionSelectionController(
     if (disposed || token !== generation) return;
     rows = found;
     for (const row of found) verified.set(row.id, row);
+  }
+  function autoSelectSingleConnection(id: string, token: number) {
+    if (
+      disposed ||
+      token !== generation ||
+      id !== resourceId ||
+      !options?.autoSelectSingleConnection ||
+      autoSelectionSuppressed.has(id) ||
+      ids().length !== 0 ||
+      (options.maxConnections ?? 1) < 1 ||
+      rows.length !== 1
+    )
+      return;
+    controller.select(rows[0]!.id);
   }
   const controller: ConnectionSelectionController = {
     configure(next) {
@@ -157,6 +173,7 @@ export function createConnectionSelectionController(
       void loadRows(id, token)
         .then(() => {
           if (token === generation) {
+            autoSelectSingleConnection(id, token);
             loading = false;
             emit();
           }
@@ -175,6 +192,7 @@ export function createConnectionSelectionController(
       if (ids().length >= (options?.maxConnections ?? 1)) return;
       if (!rows.some((row) => row.id === id))
         throw new Error("Connection is not available");
+      if (resourceId) autoSelectionSuppressed.delete(resourceId);
       verified.set(
         id,
         rows.find((row) => row.id === id)!,
@@ -182,6 +200,12 @@ export function createConnectionSelectionController(
       update([...ids(), id]);
     },
     remove(id) {
+      if (
+        resourceId &&
+        options?.autoSelectSingleConnection &&
+        ids().includes(id)
+      )
+        autoSelectionSuppressed.add(resourceId);
       update(ids().filter((value) => value !== id));
     },
     async create() {

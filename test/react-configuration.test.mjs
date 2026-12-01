@@ -202,6 +202,18 @@ test("configuration section and standalone run action render the manager-selecte
   assert.ok(screen.getByRole("button", { name: "Install" }));
 });
 
+test("configuration section with a null selected action keeps the body visible", () => {
+  render(React.createElement(ConfigurationSection, {
+    title: "Cache",
+    initialData: {},
+    runAction: { lastRun: null, selectAction: () => null },
+    children: () => React.createElement("p", null, "Deployment settings"),
+  }));
+
+  assert.equal(screen.getByText("Deployment settings").textContent, "Deployment settings");
+  assert.equal(screen.queryByRole("button"), null);
+});
+
 test("selected section action shares pending, loading, and read-only rules with static actions", async () => {
   let finish;
   const runAction = {

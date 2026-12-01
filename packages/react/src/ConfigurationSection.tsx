@@ -116,7 +116,7 @@ export function ConfigurationSection<TData extends object>(
       {data !== undefined && (props.actions || props.runAction) && (
         <SectionActionsContent
           data={data}
-          actions={composeSectionActions(props.actions, props.runAction)!}
+          actions={composeSectionActions(props.actions, props.runAction) ?? {}}
           coreActions={props.coreActions}
           readOnly={props.readOnly}
           disabled={loading}

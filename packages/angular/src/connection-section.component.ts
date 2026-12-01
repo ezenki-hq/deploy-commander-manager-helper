@@ -146,6 +146,7 @@ export class ConnectionSection {
   readonly resource = input.required<ConnectionSectionInputs["resource"]>();
   readonly selection = input<ConnectionSectionInputs["selection"]>();
   readonly maxConnections = input<number>();
+  readonly autoSelectSingleConnection = input<boolean>();
   readonly onSelectionChange =
     input<ConnectionSectionInputs["onSelectionChange"]>();
   readonly onDeleteConnection =
@@ -185,6 +186,7 @@ export class ConnectionSection {
         this.controller.configure({
           resource: this.resource(),
           maxConnections: this.maxConnections(),
+          autoSelectSingleConnection: this.autoSelectSingleConnection(),
           onSelectionChange: this.onSelectionChange(),
           onDeleteConnection: this.onDeleteConnection(),
           ...selection,

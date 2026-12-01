@@ -47,6 +47,7 @@
     const current = [
       props.resource,
       props.maxConnections,
+      props.autoSelectSingleConnection,
       props.initialData,
       props.data,
       props.onDataChange,

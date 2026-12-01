@@ -44,6 +44,7 @@ export function ConnectionSection(props: ConnectionSectionProps) {
   }, [
     props.resource,
     props.maxConnections,
+    props.autoSelectSingleConnection,
     props.data,
     props.initialData,
     props.onDataChange,

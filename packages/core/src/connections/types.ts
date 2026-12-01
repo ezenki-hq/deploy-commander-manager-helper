@@ -68,6 +68,7 @@ export interface ConnectionProviderSession {
 export interface ConnectionConsumerOptions {
   resource: ConnectionResourceQuery;
   maxConnections?: number;
+  autoSelectSingleConnection?: boolean;
   onSelectionChange?(ids: readonly string[]): void;
   onDeleteConnection?(connection: ConnectionSummary): void | Promise<void>;
 }

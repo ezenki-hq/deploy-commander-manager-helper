@@ -10,6 +10,7 @@ import {
 } from "@testing-library/react";
 import {
   STATUS_QUEUED,
+  STATUS_DONE,
   type RPCResponse,
   type Wire,
 } from "@ezenki/deploy-commander-installer-interface";
@@ -103,6 +104,63 @@ describe("CacheDeploymentSection", () => {
       request: "getRun",
       payload: { run_id: "accepted" },
     });
+  });
+
+  it("keeps a checked accepted run selected while history remains stale", async () => {
+    let history: ReturnType<typeof run>[] = [];
+    const sendRPC = vi.fn(
+      async (call: { request: string; payload?: { run_id?: string } }) => {
+        if (call.request === "getRuns")
+          return {
+            ok: true,
+            result: {
+              items: history,
+              limit: 50,
+              offset: 0,
+              total: history.length,
+            },
+          };
+        if (call.request === "start") {
+          history = [
+            { ...run("older"), action: "teardown", status: STATUS_DONE },
+          ];
+          return { ok: true, result: { id: "accepted" } };
+        }
+        if (call.request === "getRun")
+          return {
+            ok: true,
+            result: { run: run(call.payload!.run_id!), config: null },
+          };
+        throw new Error(`Unexpected request ${call.request}`);
+      },
+    );
+    const events = createEventSource();
+    render(
+      <CacheDeploymentSection
+        wire={{ sendRPC } as unknown as Wire}
+        events={events.source}
+      />,
+    );
+    fireEvent.click(await screen.findByRole("button", { name: "Install" }));
+    await waitFor(() =>
+      expect(
+        screen
+          .getByRole("button", { name: "Install" })
+          .hasAttribute("disabled"),
+      ).toBe(true),
+    );
+    events.emit(undefined, { run_id: "accepted", message: "Still running" });
+    await waitFor(() =>
+      expect(sendRPC).toHaveBeenCalledWith({
+        request: "getRun",
+        payload: { run_id: "accepted" },
+      }),
+    );
+    expect(
+      (screen.getByRole("button", { name: "Install" }) as HTMLButtonElement)
+        .disabled,
+    ).toBe(true);
+    expect(screen.queryByRole("button", { name: "Tear down" })).toBeNull();
   });
 
   it("shows listener events only for the default queue and keeps them across history refreshes", async () => {

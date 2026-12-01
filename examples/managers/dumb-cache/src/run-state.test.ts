@@ -143,4 +143,31 @@ describe("cache run action selection", () => {
       payload: { run_id: "accepted" },
     });
   });
+  it("rejects a checked accepted run from a named queue", async () => {
+    const sendRPC = vi.fn(async () => ({
+      ok: true,
+      result: {
+        run: {
+          ...run("setup", STATUS_RUNNING, "main", "accepted"),
+          sub_queue: "main",
+        },
+        config: null,
+      },
+    }));
+    await expect(
+      readCacheRunById({ sendRPC } as never, "accepted"),
+    ).rejects.toThrow("Run lookup returned a different queue");
+  });
+  it("rejects a checked accepted run with a different ID", async () => {
+    const sendRPC = vi.fn(async () => ({
+      ok: true,
+      result: {
+        run: run("setup", STATUS_RUNNING, undefined, "other"),
+        config: null,
+      },
+    }));
+    await expect(
+      readCacheRunById({ sendRPC } as never, "accepted"),
+    ).rejects.toThrow("Run lookup returned a different ID");
+  });
 });

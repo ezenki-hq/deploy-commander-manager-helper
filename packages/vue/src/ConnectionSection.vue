@@ -48,6 +48,7 @@ watch(
     props.resource,
     props.selection,
     props.maxConnections,
+    props.autoSelectSingleConnection,
     props.onSelectionChange,
     props.onDeleteConnection,
   ],

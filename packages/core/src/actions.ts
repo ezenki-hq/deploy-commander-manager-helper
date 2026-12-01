@@ -197,7 +197,7 @@ export function createCoreActions(wire: Wire): CoreActions {
     ): Promise<CreatedConnection> {
       validateCreateConnectionConfig(config);
       return caller.createConnection(
-        { metadata: config.metadata },
+        config.metadata,
         config.managerId,
         config.external,
         config.resourceId,

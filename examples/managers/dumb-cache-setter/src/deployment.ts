@@ -8,7 +8,6 @@ import {
   CACHE_RESOURCE_NAME,
   CACHE_RESOURCE_TYPE,
   CACHE_URL,
-  isCacheResource,
 } from "../../shared/cache-contract.js";
 
 export function buildSetterInstall(
@@ -56,30 +55,68 @@ export async function installSetter(
   const managerId = await (
     await import("@ezenki/deploy-commander-installer-interface")
   ).RPC.SetupRPCCaller(wire).getManager();
-  const detail = await actions.getConnection(connectionId);
+  let detail;
+  try {
+    detail = await actions.getConnection(connectionId);
+  } catch (error) {
+    if (
+      error instanceof Error &&
+      error.message === "RPC returned a different connection ID"
+    )
+      throw new Error(
+        "Deploy Commander returned a different connection than the one selected.",
+      );
+    throw error;
+  }
   if (
     detail.connection.id !== connectionId ||
+    detail.config.id !== connectionId
+  )
+    throw new Error(
+      "Deploy Commander returned a different connection than the one selected.",
+    );
+  if (
     detail.connection.manager !== managerId ||
     detail.config.manager !== managerId
   )
     throw new Error("Connection is not owned by this manager");
   const resource = await actions.getResource(detail.connection.resource);
-  if (
-    !resource ||
-    !isCacheResource(resource) ||
-    resource.manager === managerId ||
-    detail.connection.external !== false ||
-    detail.config.metadata === null ||
-    typeof detail.config.metadata !== "object" ||
-    (detail.config.metadata as { url?: unknown }).url !== CACHE_URL ||
-    !detail.config.platform_connection
-  )
-    throw new Error("Selected connection is not a valid Dumb Cache connection");
+  if (!resource)
+    throw new Error(
+      "The selected connection’s cache resource is missing or inaccessible. Select an available Dumb Cache resource.",
+    );
   if (
     resource.type !== CACHE_RESOURCE_TYPE ||
     resource.name !== CACHE_RESOURCE_NAME
   )
-    throw new Error("Unexpected cache resource");
+    throw new Error(
+      "The linked resource must have both type and name set to dumb-cache.",
+    );
+  if (resource.external)
+    throw new Error("The linked Dumb Cache resource is external.");
+  if (resource.manager === managerId)
+    throw new Error(
+      "The linked cache resource is owned by Setter. Select a resource owned by the Dumb Cache manager.",
+    );
+  if (detail.connection.external)
+    throw new Error(
+      "The selected connection is external. Select an internal Dumb Cache connection.",
+    );
+  const metadata = detail.config.metadata;
+  const cacheUrl =
+    metadata && typeof metadata === "object" && "url" in metadata
+      ? (metadata as { url?: unknown }).url
+      : metadata &&
+          typeof metadata === "object" &&
+          "metadata" in metadata &&
+          metadata.metadata &&
+          typeof metadata.metadata === "object"
+        ? (metadata.metadata as { url?: unknown }).url
+        : undefined;
+  if (cacheUrl !== CACHE_URL)
+    throw new Error(
+      `The selected connection must specify ${CACHE_URL} as its cache URL. Create a connection through Dumb Cache.`,
+    );
   return actions.startRun(
     buildSetterInstall(connectionId, resource.id, CACHE_URL, hostPort),
   );

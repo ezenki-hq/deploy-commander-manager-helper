@@ -152,10 +152,28 @@ test("connection creation permits duplicate pairs and deletion sends only its ID
   await actions.deleteConnection("connection");
   assert.equal(wire.calls.filter(({ request }) => request === "createConnection").length, 2);
   assert.deepEqual(wire.calls[0].payload, {
-    config: { metadata: {} }, connect_manager_id: "manager", external: false, resource_id: "resource",
+    config: {}, connect_manager_id: "manager", external: false, resource_id: "resource",
     labels: undefined,
   });
   assert.deepEqual(wire.calls[2].payload, { id: "connection" });
+});
+
+test("connection creation sends application metadata directly in config", async () => {
+  const wire = scriptedWire(() => ({ ok: true, result: { connection: { id: "connection" }, config: { id: "connection", metadata: { url: "http://dumb-cache:8080" } } } }));
+  await createCoreActions(wire).createConnection({
+    metadata: { url: "http://dumb-cache:8080" },
+    managerId: "consumer",
+    resourceId: "cache-resource",
+    external: false,
+    labels: { purpose: "cache" },
+  });
+  assert.deepEqual(wire.calls[0].payload, {
+    config: { url: "http://dumb-cache:8080" },
+    connect_manager_id: "consumer",
+    external: false,
+    resource_id: "cache-resource",
+    labels: { purpose: "cache" },
+  });
 });
 
 test("connection mutation authorization errors propagate without fallback RPCs", async () => {

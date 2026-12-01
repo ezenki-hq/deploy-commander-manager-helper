@@ -38,9 +38,19 @@ test("provider uses the caller and owned resource context and creates via its ow
   const create = wire.calls.find((call) => call.request === "createConnection");
   assert.equal(create.payload.connect_manager_id, "consumer");
   assert.equal(create.payload.resource_id, "r1");
-  assert.equal(create.payload.config.metadata.endpoint, "db");
+  assert.equal(create.payload.config.endpoint, "db");
   assert.deepEqual(wire.calls.at(-1), { request: "close", response: { manager: "owner", ok: true, result: { kind: "created", resourceId: "r1", connectionId: "c2" } } });
   assert.equal(wire.calls.filter((call) => call.request === "close").length, 1);
+});
+
+test("provider stores application connection metadata without adding a wrapper", async () => {
+  const wire = providerWire();
+  const session = await openConnectionProviderSession(wire);
+  await session.create({ url: "http://dumb-cache:8080" }, (settings) => ({ metadata: settings }));
+  const create = wire.calls.find((call) => call.request === "createConnection");
+  assert.deepEqual(create.payload.config, { url: "http://dumb-cache:8080" });
+  const detailReturnedByCommander = { metadata: create.payload.config };
+  assert.deepEqual(detailReturnedByCommander.metadata, { url: "http://dumb-cache:8080" });
 });
 
 test("provider rejects unowned resources and caller context before creating", async () => {
