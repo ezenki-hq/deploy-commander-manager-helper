@@ -4,6 +4,8 @@ node_modules/
 **/test-dist/
 *.tgz
 
+.env
+
 # Local Deploy Commander credentials for reference managers
 /examples/managers/dumb-cache/.env
 /examples/managers/dumb-cache-setter/.env
