@@ -180,15 +180,13 @@ describe("CacheDeploymentSection", () => {
       />,
     );
     await screen.findByRole("button", { name: "Install" });
-    expect(screen.queryByRole("status")).toBeNull();
+    expect(screen.queryByText("Named event")).toBeNull();
     events.emit("named", { run_id: "named", message: "Named event" });
-    expect(screen.queryByRole("status")).toBeNull();
+    expect(screen.queryByText("Named event")).toBeNull();
     events.emit(undefined, { run_id: "default", message: "Default event" });
-    expect((await screen.findByRole("status")).textContent).toContain(
-      "Default event",
-    );
+    expect(await screen.findByText("Default event")).toBeTruthy();
     await waitFor(() => expect(sendRPC).toHaveBeenCalledTimes(2));
-    expect(screen.getByRole("status").textContent).toContain("Default event");
+    expect(screen.getByText("Default event")).toBeTruthy();
   });
 
   it("surfaces initial history failures without exposing an action", async () => {

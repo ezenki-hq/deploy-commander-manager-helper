@@ -20,6 +20,7 @@ export function DumbCacheSetterManager({
     <>
       <ConnectionSection
         wire={wire}
+        className="dcmsdk-installer-connection-picker"
         resource={{ filters: { type: "dumb-cache", external: false } }}
         autoSelectSingleConnection
         data={{ connectionIds: ids }}
@@ -45,9 +46,10 @@ export function DumbCacheSetterManager({
           start: () => actions.startRun(buildSetterTeardown),
         }}
       >
-        <label>
-          Local port
+        <label className="dcmsdk-field">
+          <span className="dcmsdk-label">Local port</span>
           <input
+            className="dcmsdk-input"
             type="number"
             min="1"
             max="65535"

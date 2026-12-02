@@ -1,5 +1,7 @@
 import React, { useEffect, useRef, useState } from "react";
 import {
+  STATUS_DONE,
+  STATUS_FAILED,
   STATUS_QUEUED,
   STATUS_RUNNING,
   type Wire,
@@ -18,6 +20,11 @@ import {
   selectDeploymentAction,
   type DeploymentActionDescriptor,
 } from "./deployment-run-state.js";
+import {
+  InstallerCompletion,
+  InstallerHeading,
+  InstallerStatus,
+} from "./InstallerShell.js";
 
 export interface RunDeploymentSectionProps {
   wire: Wire;
@@ -41,6 +48,7 @@ export function RunDeploymentSection({
   const [lastRun, setLastRun] = useState<RunSummary | null>();
   const [error, setError] = useState<unknown>();
   const [acceptedRunId, setAcceptedRunId] = useState<string>();
+  const [submitting, setSubmitting] = useState(false);
   const acceptedRunIdRef = useRef<string | undefined>(undefined);
   const lastRunRef = useRef<RunSummary | null | undefined>(undefined);
   const requestSequence = useRef(0);
@@ -95,42 +103,82 @@ export function RunDeploymentSection({
   const start = (descriptor: DeploymentActionDescriptor) => ({
     ...descriptor,
     start: async () => {
-      const result = await descriptor.start();
-      requestSequence.current++;
-      acceptedRunIdRef.current = result.id;
-      setAcceptedRunId(result.id);
-      refreshRef.current?.();
-      return result;
+      setSubmitting(true);
+      try {
+        const result = await descriptor.start();
+        requestSequence.current++;
+        acceptedRunIdRef.current = result.id;
+        setAcceptedRunId(result.id);
+        refreshRef.current?.();
+        return result;
+      } finally {
+        setSubmitting(false);
+      }
     },
   });
 
+  const isWorking =
+    (lastRun === undefined && error === undefined) ||
+    submitting ||
+    acceptedRunId !== undefined ||
+    lastRun?.status === STATUS_QUEUED ||
+    lastRun?.status === STATUS_RUNNING;
+  const isFailed = lastRun?.status === STATUS_FAILED || error !== undefined;
+  const isInstalled =
+    lastRun?.action === "setup" && lastRun.status === STATUS_DONE;
+
   return (
-    <ConfigurationSection<Record<string, never>>
-      title={title}
-      description={description}
-      initialData={{}}
-      loading={
-        (lastRun === undefined && error === undefined) ||
-        acceptedRunId !== undefined
-      }
-      error={error}
-      actions={{}}
-      runAction={
-        lastRun === undefined
-          ? undefined
-          : {
-              lastRun,
-              selectAction: (run) =>
-                selectDeploymentAction(run, start(install), start(teardown)),
+    <>
+      <InstallerHeading
+        eyebrow="Deployment"
+        title={title}
+        description={description}
+        status={
+          <InstallerStatus
+            label={
+              isWorking ? "Working" : isFailed ? "Needs attention" : "Ready"
             }
-      }
-    >
-      {() => (
-        <>
-          {children}
-          <LatestRunEvent source={events} />
-        </>
+            working={isWorking}
+            error={isFailed}
+          />
+        }
+      />
+      {isInstalled && (
+        <InstallerCompletion>
+          {title} is installed and ready.
+        </InstallerCompletion>
       )}
-    </ConfigurationSection>
+      <ConfigurationSection<Record<string, never>>
+        className="dcmsdk-installer-card-heading-hidden"
+        title={title}
+        description={description}
+        initialData={{}}
+        loading={
+          (lastRun === undefined && error === undefined) ||
+          acceptedRunId !== undefined
+        }
+        error={error}
+        actions={{}}
+        runAction={
+          lastRun === undefined
+            ? undefined
+            : {
+                lastRun,
+                selectAction: (run) =>
+                  selectDeploymentAction(run, start(install), start(teardown)),
+              }
+        }
+      >
+        {() => (
+          <>
+            <div className="dcmsdk-installer-card-content">{children}</div>
+            <LatestRunEvent
+              source={events}
+              className="dcmsdk-installer-callout-info"
+            />
+          </>
+        )}
+      </ConfigurationSection>
+    </>
   );
 }

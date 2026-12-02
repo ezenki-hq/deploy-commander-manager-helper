@@ -14,6 +14,7 @@ import {
 } from "./connection-provider.js";
 import { CacheDeploymentSection } from "./CacheDeploymentSection.js";
 import type { RunEventSource } from "@ezenki/deploy-commander-manager-sdk-core";
+import { InstallerHeading } from "../../shared/InstallerShell.js";
 
 function App({ wire, events }: { wire: Wire; events: RunEventSource }) {
   return (
@@ -27,36 +28,50 @@ function App({ wire, events }: { wire: Wire; events: RunEventSource }) {
             parseCacheConnectionInvocation(context.metadata),
           );
           return (
-            <CreateConnectionSection
-              wire={wire}
-              title="Connect to Dumb Cache"
-              {...provider.createConnection}
-            >
-              {() => (
-                <p>
-                  Allow the calling manager to connect to the in-memory cache.
-                </p>
-              )}
-            </CreateConnectionSection>
+            <>
+              <InstallerHeading
+                eyebrow="Connection"
+                title="Connect to Dumb Cache"
+                description="Allow the calling manager to connect to the in-memory cache."
+              />
+              <CreateConnectionSection
+                wire={wire}
+                title="Connection details"
+                {...provider.createConnection}
+              >
+                {() => (
+                  <p>
+                    Allow the calling manager to connect to the in-memory cache.
+                  </p>
+                )}
+              </CreateConnectionSection>
+            </>
           );
         } catch {
           return (
-            <ConfigurationSection
-              title="Invalid connection request"
-              initialData={{}}
-              actions={{
-                reject: {
-                  label: "Return failure",
-                  variant: "danger",
-                  execute: () =>
-                    context.fail({
-                      message: "Invalid Dumb Cache connection request",
-                    }),
-                },
-              }}
-            >
-              {() => <p>The resource request could not be validated.</p>}
-            </ConfigurationSection>
+            <>
+              <InstallerHeading
+                eyebrow="Connection"
+                title="Invalid connection request"
+                description="The resource request could not be validated."
+              />
+              <ConfigurationSection
+                title="Request details"
+                initialData={{}}
+                actions={{
+                  reject: {
+                    label: "Return failure",
+                    variant: "danger",
+                    execute: () =>
+                      context.fail({
+                        message: "Invalid Dumb Cache connection request",
+                      }),
+                  },
+                }}
+              >
+                {() => <p>The resource request could not be validated.</p>}
+              </ConfigurationSection>
+            </>
           );
         }
       }}
@@ -64,7 +79,7 @@ function App({ wire, events }: { wire: Wire; events: RunEventSource }) {
   );
 }
 createRoot(document.getElementById("root")!).render(
-  <ManagerInterfaceRoot>
+  <ManagerInterfaceRoot manager="Dumb Cache">
     {(wire, events) => <App wire={wire} events={events} />}
   </ManagerInterfaceRoot>,
 );

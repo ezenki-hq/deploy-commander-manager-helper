@@ -53,32 +53,34 @@ const EMPTY: ConnectionSelectionState = {
       [className]="className()"
     >
       <ng-template [dcmsdkSectionBodyFor]="section" let-context>
-        <label class="dcmsdk-field"
-          ><span class="dcmsdk-label">Search resources</span>
-          <input
-            class="dcmsdk-input"
-            aria-label="Search resources"
-            [value]="search()"
-            placeholder="Name or resource ID"
-            (input)="updateSearch($event)"
-          />
-        </label>
-        <label class="dcmsdk-field"
-          ><span class="dcmsdk-label">Resource</span>
-          <select
-            aria-label="Resource"
-            class="dcmsdk-input"
-            [value]="state().resourceId ?? ''"
-            [disabled]="state().loading"
-            (change)="choose($event)"
-          >
-            @for (resource of visibleResources(); track resource.id) {
-              <option [value]="resource.id">
-                {{ resource.name }} · {{ resource.type }} · {{ resource.id }}
-              </option>
-            }
-          </select>
-        </label>
+        <div class="dcmsdk-connection-fields">
+          <label class="dcmsdk-field"
+            ><span class="dcmsdk-label">Search resources</span>
+            <input
+              class="dcmsdk-input"
+              aria-label="Search resources"
+              [value]="search()"
+              placeholder="Name or resource ID"
+              (input)="updateSearch($event)"
+            />
+          </label>
+          <label class="dcmsdk-field"
+            ><span class="dcmsdk-label">Resource</span>
+            <select
+              aria-label="Resource"
+              class="dcmsdk-input"
+              [value]="state().resourceId ?? ''"
+              [disabled]="state().loading"
+              (change)="choose($event)"
+            >
+              @for (resource of visibleResources(); track resource.id) {
+                <option [value]="resource.id">
+                  {{ resource.name }} · {{ resource.type }} · {{ resource.id }}
+                </option>
+              }
+            </select>
+          </label>
+        </div>
         <div class="flex flex-wrap gap-2">
           @for (connection of state().connections; track connection.id) {
             <button
@@ -96,7 +98,7 @@ const EMPTY: ConnectionSelectionState = {
           }
           @for (connection of state().selected; track connection.id) {
             <span
-              class="inline-flex items-center gap-2 rounded-full border border-dcmsdk-border bg-dcmsdk-raised px-3 py-1 text-sm"
+              class="inline-flex items-center gap-2 rounded-full border dcmsdk-connection-id border-dcmsdk-border bg-dcmsdk-raised px-3 py-1 text-sm"
               >{{ connection.id
               }}<button
                 type="button"

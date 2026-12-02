@@ -1,0 +1,313 @@
+.dcmsdk-installer-shell {
+  color-scheme: dark;
+  min-height: 100vh;
+  background: #020617;
+  color: #f8fafc;
+  padding: 24px 16px 48px;
+  font-family:
+    Inter,
+    ui-sans-serif,
+    system-ui,
+    -apple-system,
+    BlinkMacSystemFont,
+    "Segoe UI",
+    sans-serif;
+}
+.dcmsdk-installer-shell,
+.dcmsdk-installer-shell * {
+  box-sizing: border-box;
+}
+
+.dcmsdk-installer-content {
+  width: min(100%, 48rem);
+  margin-inline: auto;
+  display: grid;
+  gap: 32px;
+}
+
+.dcmsdk-installer-brand {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+
+.dcmsdk-installer-mark {
+  display: grid;
+  width: 44px;
+  height: 44px;
+  flex: none;
+  place-items: center;
+  border-radius: 10px;
+  background: #f1f5f9;
+  color: #0f172a;
+  font-size: 24px;
+  font-weight: 700;
+}
+
+.dcmsdk-installer-brand-name {
+  margin: 0;
+  color: #f8fafc;
+  font-size: 16px;
+  font-weight: 600;
+}
+.dcmsdk-installer-brand-subtitle {
+  margin: 2px 0 0;
+  color: #94a3b8;
+  font-size: 13px;
+}
+.dcmsdk-installer-brand-divider {
+  height: 1px;
+  margin-top: -16px;
+  background: #1e293b;
+}
+.dcmsdk-installer-page-heading {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+.dcmsdk-installer-heading-copy {
+  min-width: 0;
+}
+.dcmsdk-installer-eyebrow {
+  margin: 0 0 8px;
+  color: #60a5fa;
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+}
+.dcmsdk-installer-title {
+  margin: 0;
+  color: #f8fafc;
+  font-size: 30px;
+  font-weight: 600;
+  line-height: 1.15;
+  letter-spacing: -0.025em;
+}
+.dcmsdk-installer-description {
+  margin: 10px 0 0;
+  color: #94a3b8;
+  font-size: 14px;
+  line-height: 1.5;
+}
+.dcmsdk-installer-pill {
+  display: inline-flex;
+  width: fit-content;
+  align-items: center;
+  gap: 8px;
+  border: 1px solid #14532d;
+  border-radius: 999px;
+  background: #052e16;
+  padding: 6px 10px;
+  color: #bbf7d0;
+  font-size: 12px;
+  font-weight: 500;
+  white-space: nowrap;
+}
+.dcmsdk-installer-pill-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: #34d399;
+}
+.dcmsdk-installer-pill-working {
+  border-color: #1e40af;
+  background: #172554;
+  color: #bfdbfe;
+}
+.dcmsdk-installer-pill-working .dcmsdk-installer-pill-dot {
+  background: #60a5fa;
+  animation: dcmsdk-installer-pulse 1.6s ease-in-out infinite;
+}
+.dcmsdk-installer-pill-error {
+  border-color: #7f1d1d;
+  background: #450a0a;
+  color: #fecaca;
+}
+.dcmsdk-installer-pill-error .dcmsdk-installer-pill-dot {
+  background: #f87171;
+}
+.dcmsdk-installer-completion {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 14px;
+  border: 1px solid #065f46;
+  border-radius: 12px;
+  background: rgb(6 78 59 / 0.25);
+  padding: 20px;
+  color: #d1fae5;
+  text-align: center;
+}
+.dcmsdk-installer-completion p {
+  margin: 0;
+  font-size: 14px;
+  font-weight: 500;
+}
+.dcmsdk-installer-check {
+  display: grid;
+  width: 32px;
+  height: 32px;
+  flex: none;
+  place-items: center;
+  border-radius: 50%;
+  background: #064e3b;
+  color: #6ee7b7;
+  font-size: 18px;
+  font-weight: 700;
+}
+.dcmsdk-installer-shell .dcmsdk-section {
+  border-color: #1e293b;
+  border-radius: 12px;
+  background: rgb(15 23 42 / 0.8);
+  padding: 20px;
+  color: #f1f5f9;
+  box-shadow: 0 12px 30px rgb(0 0 0 / 0.18);
+}
+.dcmsdk-installer-card-heading-hidden .dcmsdk-section-header {
+  display: none;
+}
+.dcmsdk-installer-shell .dcmsdk-section-title {
+  color: #f1f5f9;
+  font-size: 16px;
+}
+.dcmsdk-installer-shell .dcmsdk-section-description,
+.dcmsdk-installer-shell .dcmsdk-label {
+  color: #cbd5e1;
+}
+.dcmsdk-installer-shell .dcmsdk-input {
+  border-color: #334155;
+  background: #020617;
+  color: #f8fafc;
+}
+.dcmsdk-installer-shell .dcmsdk-input:focus-visible {
+  outline: 2px solid #93c5fd;
+  outline-offset: 2px;
+}
+.dcmsdk-installer-shell .dcmsdk-button-primary {
+  width: 100%;
+  border-radius: 8px;
+  background: #f1f5f9;
+  color: #0f172a;
+  font-weight: 600;
+}
+.dcmsdk-installer-shell .dcmsdk-button-primary:hover {
+  background: #fff;
+}
+.dcmsdk-installer-shell .dcmsdk-button-secondary {
+  min-height: 34px;
+  border-color: #334155;
+  background: transparent;
+  color: #cbd5e1;
+  padding: 6px 10px;
+}
+.dcmsdk-installer-shell .dcmsdk-button-secondary:hover {
+  background: #1e293b;
+}
+.dcmsdk-installer-shell .dcmsdk-button-danger {
+  width: 100%;
+}
+.dcmsdk-installer-shell .dcmsdk-status {
+  border-radius: 8px;
+}
+.dcmsdk-installer-shell .dcmsdk-status-loading,
+.dcmsdk-installer-shell .dcmsdk-status-pending {
+  border-color: #1e40af;
+  background: rgb(30 58 138 / 0.3);
+  color: #bfdbfe;
+}
+.dcmsdk-installer-shell .dcmsdk-status-success {
+  border-color: #065f46;
+  background: rgb(6 78 59 / 0.3);
+  color: #a7f3d0;
+}
+.dcmsdk-installer-shell .dcmsdk-status-error {
+  border-color: #7f1d1d;
+  background: rgb(127 29 29 / 0.25);
+  color: #fecaca;
+}
+.dcmsdk-installer-fields,
+.dcmsdk-connection-fields {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 16px;
+}
+.dcmsdk-installer-card-content {
+  display: grid;
+  gap: 20px;
+}
+.dcmsdk-installer-card-content > label {
+  display: grid;
+  gap: 6px;
+}
+.dcmsdk-installer-shell input:not(.dcmsdk-input),
+.dcmsdk-installer-shell select:not(.dcmsdk-input) {
+  width: 100%;
+  border: 1px solid #334155;
+  border-radius: 8px;
+  background: #020617;
+  padding: 9px 12px;
+  color: #f8fafc;
+}
+.dcmsdk-installer-shell input:focus-visible,
+.dcmsdk-installer-shell select:focus-visible {
+  outline: 2px solid #93c5fd;
+  outline-offset: 2px;
+}
+.dcmsdk-installer-shell .dcmsdk-connection-fields {
+  grid-template-columns: minmax(0, 1fr);
+}
+.dcmsdk-installer-shell .dcmsdk-connection-id {
+  overflow-wrap: anywhere;
+}
+.dcmsdk-installer-callout-info {
+  border-color: #1e40af !important;
+  background: rgb(30 58 138 / 0.3) !important;
+  color: #bfdbfe !important;
+}
+.dcmsdk-installer-open-notice {
+  border: 1px solid #78350f;
+  border-radius: 12px;
+  background: rgb(120 53 15 / 0.25);
+  padding: 16px;
+  color: #fde68a;
+}
+.dcmsdk-installer-shell [class*="dcmsdk-"] {
+  min-width: 0;
+}
+.dcmsdk-installer-shell button:focus-visible {
+  outline: 2px solid #93c5fd;
+  outline-offset: 2px;
+}
+
+@keyframes dcmsdk-installer-pulse {
+  50% {
+    opacity: 0.45;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .dcmsdk-installer-pill-working .dcmsdk-installer-pill-dot {
+    animation: none;
+  }
+}
+@media (min-width: 640px) {
+  .dcmsdk-installer-shell {
+    padding: 32px 24px 56px;
+  }
+  .dcmsdk-installer-page-heading {
+    flex-direction: row;
+    align-items: flex-start;
+    justify-content: space-between;
+  }
+  .dcmsdk-installer-title {
+    font-size: 36px;
+  }
+  .dcmsdk-installer-fields,
+  .dcmsdk-installer-shell .dcmsdk-connection-fields {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+  .dcmsdk-installer-shell .dcmsdk-section {
+    padding: 24px;
+  }
+}

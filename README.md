@@ -6,13 +6,13 @@ A TypeScript monorepo of reusable libraries for managers that integrate with Dep
 
 ## Packages
 
-| Package | Purpose | Stylesheet |
-| --- | --- | --- |
-| [`@ezenki/deploy-commander-manager-sdk-core`](packages/core) | Framework-independent Deploy Commander actions and shared configuration contracts/lifecycle | — |
-| [`@ezenki/deploy-commander-manager-sdk-react`](packages/react) | React configuration, connection, and manager-invocation sections | `@ezenki/deploy-commander-manager-sdk-react/styles.css` |
-| [`@ezenki/deploy-commander-manager-sdk-vue`](packages/vue) | Vue 3 configuration, connection, and manager-invocation sections | `@ezenki/deploy-commander-manager-sdk-vue/styles.css` |
-| [`@ezenki/deploy-commander-manager-sdk-svelte`](packages/svelte) | Svelte 5 configuration, connection, and manager-invocation sections | `@ezenki/deploy-commander-manager-sdk-svelte/styles.css` |
-| [`@ezenki/deploy-commander-manager-sdk-angular`](packages/angular) | Standalone Angular configuration, connection, and manager-invocation sections | `@ezenki/deploy-commander-manager-sdk-angular/styles.css` |
+| Package                                                            | Purpose                                                                                     | Stylesheet                                                |
+| ------------------------------------------------------------------ | ------------------------------------------------------------------------------------------- | --------------------------------------------------------- |
+| [`@ezenki/deploy-commander-manager-sdk-core`](packages/core)       | Framework-independent Deploy Commander actions and shared configuration contracts/lifecycle | —                                                         |
+| [`@ezenki/deploy-commander-manager-sdk-react`](packages/react)     | React configuration, connection, and manager-invocation sections                            | `@ezenki/deploy-commander-manager-sdk-react/styles.css`   |
+| [`@ezenki/deploy-commander-manager-sdk-vue`](packages/vue)         | Vue 3 configuration, connection, and manager-invocation sections                            | `@ezenki/deploy-commander-manager-sdk-vue/styles.css`     |
+| [`@ezenki/deploy-commander-manager-sdk-svelte`](packages/svelte)   | Svelte 5 configuration, connection, and manager-invocation sections                         | `@ezenki/deploy-commander-manager-sdk-svelte/styles.css`  |
+| [`@ezenki/deploy-commander-manager-sdk-angular`](packages/angular) | Standalone Angular configuration, connection, and manager-invocation sections               | `@ezenki/deploy-commander-manager-sdk-angular/styles.css` |
 
 Each package is independently consumable. Install the core package when using its actions or types; each UI package declares core as a dependency. UI framework runtimes are peers: React 19, Vue 3.5+, Svelte 5.20+, and Angular 21+. UI packages are ESM. Svelte exports compiler-ready components under the `svelte` export condition; use a Svelte-aware consumer build.
 
@@ -35,25 +35,37 @@ type Settings = { region: string; replicas: number };
 
 export function SettingsPanel() {
   const section = useRef<ConfigurationSectionHandle<Settings>>(null);
-  return <ConfigurationGroup columns={2}>
-    <ConfigurationSection<Settings>
-      ref={section}
-      title="Deployment settings"
-      description="Choose where and how many replicas to run."
-      initialData={{ region: "eu-west", replicas: 2 }}
-    >
-      {({ data, setData }) => <>
-        <label className="dcmsdk-field">
-          <span className="dcmsdk-label">Region</span>
-          <input className="dcmsdk-input" value={data.region}
-            onChange={(event) => setData({ ...data, region: event.target.value })} />
-        </label>
-        <button type="button" onClick={() => section.current?.setData({ ...data, replicas: 3 })}>
-          Set three replicas
-        </button>
-      </>}
-    </ConfigurationSection>
-  </ConfigurationGroup>;
+  return (
+    <ConfigurationGroup columns={2}>
+      <ConfigurationSection<Settings>
+        ref={section}
+        title="Deployment settings"
+        description="Choose where and how many replicas to run."
+        initialData={{ region: "eu-west", replicas: 2 }}
+      >
+        {({ data, setData }) => (
+          <>
+            <label className="dcmsdk-field">
+              <span className="dcmsdk-label">Region</span>
+              <input
+                className="dcmsdk-input"
+                value={data.region}
+                onChange={(event) =>
+                  setData({ ...data, region: event.target.value })
+                }
+              />
+            </label>
+            <button
+              type="button"
+              onClick={() => section.current?.setData({ ...data, replicas: 3 })}
+            >
+              Set three replicas
+            </button>
+          </>
+        )}
+      </ConfigurationSection>
+    </ConfigurationGroup>
+  );
 }
 ```
 
@@ -73,12 +85,24 @@ const sectionData = { initialData: { region: "eu-west" } };
 </script>
 
 <template>
-  <ConfigurationSection ref="section" title="Deployment settings" :section-data="sectionData">
+  <ConfigurationSection
+    ref="section"
+    title="Deployment settings"
+    :section-data="sectionData"
+  >
     <template #default="{ data, setData }">
       <label class="dcmsdk-field">
         <span class="dcmsdk-label">Region</span>
-        <input class="dcmsdk-input" :value="data.region"
-          @input="setData({ ...data, region: ($event.target as HTMLInputElement).value })" />
+        <input
+          class="dcmsdk-input"
+          :value="data.region"
+          @input="
+            setData({
+              ...data,
+              region: ($event.target as HTMLInputElement).value,
+            })
+          "
+        />
       </label>
     </template>
   </ConfigurationSection>
@@ -99,13 +123,20 @@ Vue uses the `sectionData` prop with either `{ data, onDataChange }` for control
   let section: ConfigurationSectionHandle<Settings>;
 </script>
 
-<ConfigurationSection bind:this={section} title="Deployment settings"
-  initialData={{ region: "eu-west" }}>
+<ConfigurationSection
+  bind:this={section}
+  title="Deployment settings"
+  initialData={{ region: "eu-west" }}
+>
   {#snippet children({ data, setData })}
     <label class="dcmsdk-field">
       <span class="dcmsdk-label">Region</span>
-      <input class="dcmsdk-input" value={data.region}
-        oninput={(event) => setData({ ...data, region: event.currentTarget.value })} />
+      <input
+        class="dcmsdk-input"
+        value={data.region}
+        oninput={(event) =>
+          setData({ ...data, region: event.currentTarget.value })}
+      />
     </label>
   {/snippet}
 </ConfigurationSection>
@@ -128,12 +159,19 @@ type Settings = { region: string };
   standalone: true,
   imports: [ConfigurationSection, ConfigurationSectionBody],
   template: `
-    <dcmsdk-configuration-section #section title="Deployment settings" [sectionData]="sectionData()">
+    <dcmsdk-configuration-section
+      #section
+      title="Deployment settings"
+      [sectionData]="sectionData()"
+    >
       <ng-template [dcmsdkSectionBodyFor]="section" let-context>
         <label class="dcmsdk-field">
           <span class="dcmsdk-label">Region</span>
-          <input class="dcmsdk-input" [value]="context.data.region"
-            (input)="updateRegion(context, $event)" />
+          <input
+            class="dcmsdk-input"
+            [value]="context.data.region"
+            (input)="updateRegion(context, $event)"
+          />
         </label>
       </ng-template>
     </dcmsdk-configuration-section>
@@ -143,7 +181,10 @@ export class SettingsPanel {
   readonly sectionData = signal({ initialData: { region: "eu-west" } });
 
   updateRegion(section: ConfigurationSectionContext<Settings>, event: Event) {
-    section.setData({ ...section.data, region: (event.target as HTMLInputElement).value });
+    section.setData({
+      ...section.data,
+      region: (event.target as HTMLInputElement).value,
+    });
   }
 }
 ```
@@ -181,6 +222,25 @@ Import the package's public `styles.css` subpath once in the application. The ge
 
 Colors inherit from SDK CSS variables and honor the user's system color preference. To force a theme for a subtree, use `data-dcmsdk-theme="light"` or `data-dcmsdk-theme="dark"` on an ancestor. An explicit nested theme overrides the system preference within that subtree.
 
+Managers can opt into the packaged installer layout by importing their adapter's existing `styles.css` and wrapping the installer view in `dcmsdk-installer-shell`. The same generated stylesheet is included for React, Vue, Svelte, and Angular.
+
+```tsx
+import "@ezenki/deploy-commander-manager-sdk-react/styles.css";
+
+<main className="dcmsdk-installer-shell">
+  <div className="dcmsdk-installer-content">
+    <h1 className="dcmsdk-installer-title">Cache setup</h1>
+    <label className="dcmsdk-field">
+      <span className="dcmsdk-label">Local port</span>
+      <input className="dcmsdk-input" />
+    </label>
+    <button className="dcmsdk-button dcmsdk-button-primary">Install</button>
+  </div>
+</main>;
+```
+
+The installer classes provide the dark page, centered responsive layout, headings, status pills, completion cards, and status callouts. Use `dcmsdk-installer-fields` or `dcmsdk-connection-fields` for responsive field grids and `dcmsdk-installer-card-heading-hidden` only when a card heading is repeated by the page heading. Managers supply their own name, title, and mark. Standard SDK fields and action classes work inside the wrapper.
+
 ## Deploy Commander integration
 
 Core integrations use documented operations from `@ezenki/deploy-commander-installer-interface`. Deploy Commander supplies trusted manager context and enforces ownership/access. Managers prepare deployment metadata for state-changing operations; `ezenki/deploy-commander-runner` applies it. See the [manager interface guide](docs/integrations/MANAGER_INTERFACE_GUIDE.md) and [runner implementation guide](docs/integrations/DEPLOYMENT_RUNNER_IMPLEMENTATION_GUIDE.md) before changing core integration behavior.
@@ -200,7 +260,9 @@ type ConnectionSettings = { database: string };
 const providerInterfaces = {
   createConnection: {
     initialSettings: () => ({ database: "" }),
-    onCreateConnection: (settings: ConnectionSettings) => ({ metadata: { database: settings.database } }),
+    onCreateConnection: (settings: ConnectionSettings) => ({
+      metadata: { database: settings.database },
+    }),
   },
 } satisfies ResourceProviderInterfaces<ConnectionSettings>;
 ```
@@ -229,25 +291,35 @@ import "@ezenki/deploy-commander-manager-sdk-react/styles.css";
   wire={wire}
   definition={{ parseMetadata: parseManagerMetadata }}
   standalone={() => <ManagerHome />}
-  called={() => <CreateConnectionSection
-    wire={wire}
-    {...providerInterfaces.createConnection}
-    children={({ data, setData }) => <input
-      aria-label="Database"
-      className="dcmsdk-input"
-      value={data.database}
-      onChange={(event) => setData({ ...data, database: event.target.value })}
-    />}
-  />}
-/>
+  called={() => (
+    <CreateConnectionSection
+      wire={wire}
+      {...providerInterfaces.createConnection}
+      children={({ data, setData }) => (
+        <input
+          aria-label="Database"
+          className="dcmsdk-input"
+          value={data.database}
+          onChange={(event) =>
+            setData({ ...data, database: event.target.value })
+          }
+        />
+      )}
+    />
+  )}
+/>;
 ```
 
 ### Vue provider and consumer
 
 ```vue
-<ConnectionSection :wire="wire" :resource="{ filters: { type: 'database' } }"
-  :selection="{ initialData: { connectionIds: [] } }" :max-connections="2"
-  :on-selection-change="setConnectionIds" />
+<ConnectionSection
+  :wire="wire"
+  :resource="{ filters: { type: 'database' } }"
+  :selection="{ initialData: { connectionIds: [] } }"
+  :max-connections="2"
+  :on-selection-change="setConnectionIds"
+/>
 
 <ManagerInvocationSection :wire="wire" :definition="invocationDefinition">
   <template #standalone><ManagerHome /></template>
@@ -263,18 +335,32 @@ import "@ezenki/deploy-commander-manager-sdk-react/styles.css";
 ### Svelte provider and consumer
 
 ```svelte
-<ConnectionSection {wire} resource={{ filters: { type: "database" } }}
-  initialData={{ connectionIds: [] }} maxConnections={2}
-  onSelectionChange={(ids) => connectionIds = ids} />
+<ConnectionSection
+  {wire}
+  resource={{ filters: { type: "database" } }}
+  initialData={{ connectionIds: [] }}
+  maxConnections={2}
+  onSelectionChange={(ids) => (connectionIds = ids)}
+/>
 
 <ManagerInvocationSection {wire} definition={invocationDefinition}>
   {#snippet standalone()}<ManagerHome />{/snippet}
-  {#snippet called()}<CreateConnectionSection {wire} definition={providerInterfaces.createConnection}>
-    {#snippet children(context)}
-      <input class="dcmsdk-input" value={context.data.database}
-        oninput={(event) => context.setData({ ...context.data, database: event.currentTarget.value })} />
-    {/snippet}
-  </CreateConnectionSection>{/snippet}
+  {#snippet called()}<CreateConnectionSection
+      {wire}
+      definition={providerInterfaces.createConnection}
+    >
+      {#snippet children(context)}
+        <input
+          class="dcmsdk-input"
+          value={context.data.database}
+          oninput={(event) =>
+            context.setData({
+              ...context.data,
+              database: event.currentTarget.value,
+            })}
+        />
+      {/snippet}
+    </CreateConnectionSection>{/snippet}
 </ManagerInvocationSection>
 ```
 
@@ -291,16 +377,32 @@ import {
 ```
 
 ```html
-<dcmsdk-connection-section [wire]="wire" [resource]="{ filters: { type: 'database' } }"
-  [selection]="{ initialData: { connectionIds: [] } }" [maxConnections]="2"
-  [onSelectionChange]="setConnectionIds" />
+<dcmsdk-connection-section
+  [wire]="wire"
+  [resource]="{ filters: { type: 'database' } }"
+  [selection]="{ initialData: { connectionIds: [] } }"
+  [maxConnections]="2"
+  [onSelectionChange]="setConnectionIds"
+/>
 
-<dcmsdk-manager-invocation-section [wire]="wire" [definition]="invocationDefinition" #invocation>
+<dcmsdk-manager-invocation-section
+  [wire]="wire"
+  [definition]="invocationDefinition"
+  #invocation
+>
   <ng-template #dcmsdkStandalone><app-manager-home /></ng-template>
   <ng-template [dcmsdkManagerInvocationCalledFor]="invocation" let-context>
-    <dcmsdk-create-connection-section [wire]="wire" [definition]="providerInterfaces.createConnection" #provider>
+    <dcmsdk-create-connection-section
+      [wire]="wire"
+      [definition]="providerInterfaces.createConnection"
+      #provider
+    >
       <ng-template [dcmsdkCreateConnectionBodyFor]="provider" let-context>
-        <input class="dcmsdk-input" [value]="context.data.database" (input)="updateDatabase(context, $event)" />
+        <input
+          class="dcmsdk-input"
+          [value]="context.data.database"
+          (input)="updateDatabase(context, $event)"
+        />
       </ng-template>
     </dcmsdk-create-connection-section>
   </ng-template>

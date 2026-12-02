@@ -21,7 +21,9 @@ describe("reference manager interface startup", () => {
       </ManagerInterfaceRoot>,
     );
     expect(
-      screen.getByText("Open this manager inside Deploy Commander."),
+      screen.getByText(
+        "Open this manager inside Deploy Commander to continue.",
+      ),
     ).toBeTruthy();
     expect(makeWire).not.toHaveBeenCalled();
   });

@@ -82,6 +82,7 @@ function createEvents() {
 function createHarness(
   initialRuns: ReturnType<typeof run>[] = [],
   connectionConfig = cacheConnectionConfig,
+  startGate?: Promise<void>,
 ) {
   let runs = initialRuns;
   const starts: Record<string, unknown>[] = [];
@@ -127,6 +128,7 @@ function createHarness(
         case "getManager":
           return { ok: true, result: "setter-manager" };
         case "start": {
+          await startGate;
           const payload = call.payload ?? {};
           starts.push(payload);
           return {
@@ -199,6 +201,60 @@ describe("Dumb Cache Setter manager", () => {
       expect(harness.starts).toHaveLength(0);
     },
   );
+
+  it("shows the installer status and completed setup card while retaining teardown", async () => {
+    const harness = createHarness([run("setup", STATUS_DONE)]);
+    const events = createEvents();
+    render(
+      <DumbCacheSetterManager wire={harness.wire} events={events.source} />,
+    );
+    expect(
+      await screen.findByRole("heading", {
+        level: 1,
+        name: "Dumb Cache Setter",
+      }),
+    ).toBeTruthy();
+    expect(await screen.findByText("Ready")).toBeTruthy();
+    expect(
+      screen.getByText("Dumb Cache Setter is installed and ready."),
+    ).toBeTruthy();
+    expect(screen.getByRole("button", { name: "Tear down" })).toBeTruthy();
+    expect(harness.starts).toHaveLength(0);
+  });
+
+  it("marks queued setup work as active and failed setup for attention", async () => {
+    const events = createEvents();
+    const running = createHarness([run("setup", STATUS_RUNNING)]);
+    const view = render(
+      <DumbCacheSetterManager wire={running.wire} events={events.source} />,
+    );
+    expect(await screen.findByText("Working")).toBeTruthy();
+    view.unmount();
+
+    const failed = createHarness([run("setup", STATUS_FAILED)]);
+    render(
+      <DumbCacheSetterManager wire={failed.wire} events={events.source} />,
+    );
+    expect(await screen.findByText("Needs attention")).toBeTruthy();
+  });
+
+  it("shows active status while the install request is still submitting", async () => {
+    let releaseStart!: () => void;
+    const startGate = new Promise<void>((resolve) => {
+      releaseStart = resolve;
+    });
+    const harness = createHarness([], cacheConnectionConfig, startGate);
+    const events = createEvents();
+    render(
+      <DumbCacheSetterManager wire={harness.wire} events={events.source} />,
+    );
+    fireEvent.click(
+      await screen.findByRole("button", { name: "Install Setter" }),
+    );
+    expect(await screen.findByText("Working")).toBeTruthy();
+    releaseStart();
+    await waitFor(() => expect(harness.starts).toHaveLength(1));
+  });
 
   it("installs with the selected cache connection and the edited port", async () => {
     const harness = createHarness();
@@ -298,16 +354,14 @@ describe("Dumb Cache Setter manager", () => {
       <DumbCacheSetterManager wire={harness.wire} events={events.source} />,
     );
     await screen.findByRole("button", { name: "Install Setter" });
-    expect(screen.queryByRole("status")).toBeNull();
+    expect(screen.queryByText("Default queue event")).toBeNull();
     events.emit("main", { run_id: "named", message: "Named queue event" });
-    expect(screen.queryByRole("status")).toBeNull();
+    expect(screen.queryByText("Named queue event")).toBeNull();
     events.emit(undefined, {
       run_id: "default",
       message: "Default queue event",
     });
-    expect((await screen.findByRole("status")).textContent).toContain(
-      "Default queue event",
-    );
+    expect(await screen.findByText("Default queue event")).toBeTruthy();
     await waitFor(() =>
       expect(
         harness.sendRPC.mock.calls.filter(
@@ -315,9 +369,7 @@ describe("Dumb Cache Setter manager", () => {
         ).length,
       ).toBeGreaterThan(1),
     );
-    expect(screen.getByRole("status").textContent).toContain(
-      "Default queue event",
-    );
+    expect(screen.getByText("Default queue event")).toBeTruthy();
     expect(harness.starts).toHaveLength(0);
   });
 });

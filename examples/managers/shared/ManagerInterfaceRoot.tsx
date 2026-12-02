@@ -10,6 +10,7 @@ import type {
   WireSend,
 } from "@ezenki/deploy-commander-installer-interface";
 import type { ReactNode } from "react";
+import { InstallerShell } from "./InstallerShell.js";
 
 export type ManagerWireFactory = (
   handleIncomingCall: (call: WireSend) => Promise<RPCResponse>,
@@ -58,19 +59,29 @@ interface ManagerInterfaceRootProps {
   children(wire: Wire, events: RunEventSource): ReactNode;
   isEmbedded?: boolean;
   makeWire?: ManagerWireFactory;
+  manager?: "Dumb Cache" | "Dumb Cache Setter";
 }
 
 export function ManagerInterfaceRoot({
   children,
   isEmbedded = window.parent !== window,
   makeWire,
+  manager = "Dumb Cache",
 }: ManagerInterfaceRootProps) {
   const [managerInterface] = useState(() =>
     createManagerInterface(isEmbedded, makeWire),
   );
   useEffect(() => () => managerInterface?.wire.end(), [managerInterface]);
 
-  if (!managerInterface)
-    return <p>Open this manager inside Deploy Commander.</p>;
-  return <>{children(managerInterface.wire, managerInterface.events)}</>;
+  return (
+    <InstallerShell manager={manager}>
+      {managerInterface ? (
+        children(managerInterface.wire, managerInterface.events)
+      ) : (
+        <p className="dcmsdk-installer-open-notice">
+          Open this manager inside Deploy Commander to continue.
+        </p>
+      )}
+    </InstallerShell>
+  );
 }

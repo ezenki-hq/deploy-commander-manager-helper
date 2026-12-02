@@ -66,33 +66,35 @@
 >
   {#snippet children({ loading })}
     <div aria-busy={loading}>
-      <label class="dcmsdk-field">
-        <span class="dcmsdk-label">Search resources</span><input
-          bind:value={search}
-          aria-label="Search resources"
-          class="dcmsdk-input"
-          placeholder="Name or resource ID"
-        />
-      </label>
-      <label class="dcmsdk-field">
-        <span class="dcmsdk-label">Resource</span>
-        <select
-          aria-label="Resource"
-          class="dcmsdk-input"
-          value={selectionState.resourceId ?? ""}
-          disabled={selectionState.loading}
-          onchange={(event) =>
-            controller?.chooseResource(event.currentTarget.value)}
-        >
-          {#each selectionState.resources.filter( (item) => `${item.name} ${item.id}`
-                .toLowerCase()
-                .includes(search.toLowerCase()) ) as resource (resource.id)}<option
-              value={resource.id}
-            >
-              {resource.name} · {resource.type} · {resource.id}
-            </option>{/each}
-        </select>
-      </label>
+      <div class="dcmsdk-connection-fields">
+        <label class="dcmsdk-field">
+          <span class="dcmsdk-label">Search resources</span><input
+            bind:value={search}
+            aria-label="Search resources"
+            class="dcmsdk-input"
+            placeholder="Name or resource ID"
+          />
+        </label>
+        <label class="dcmsdk-field">
+          <span class="dcmsdk-label">Resource</span>
+          <select
+            aria-label="Resource"
+            class="dcmsdk-input"
+            value={selectionState.resourceId ?? ""}
+            disabled={selectionState.loading}
+            onchange={(event) =>
+              controller?.chooseResource(event.currentTarget.value)}
+          >
+            {#each selectionState.resources.filter( (item) => `${item.name} ${item.id}`
+                  .toLowerCase()
+                  .includes(search.toLowerCase()) ) as resource (resource.id)}<option
+                value={resource.id}
+              >
+                {resource.name} · {resource.type} · {resource.id}
+              </option>{/each}
+          </select>
+        </label>
+      </div>
       <div class="flex flex-wrap gap-2">
         {#each selectionState.connections as connection (connection.id)}<button
             type="button"
@@ -106,7 +108,7 @@
           </button>{/each}
         {#each selectionState.selected as connection (connection.id)}
           <span
-            class="inline-flex items-center gap-2 rounded-full border border-dcmsdk-border bg-dcmsdk-raised px-3 py-1 text-sm"
+            class="inline-flex items-center gap-2 rounded-full border dcmsdk-connection-id border-dcmsdk-border bg-dcmsdk-raised px-3 py-1 text-sm"
           >
             {connection.id}<button
               type="button"

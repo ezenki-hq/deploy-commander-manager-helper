@@ -66,40 +66,42 @@ onBeforeUnmount(() => controller?.dispose());
     :class-name="props.className"
   >
     <template #default>
-      <label class="dcmsdk-field"
-        ><span class="dcmsdk-label">Search resources</span
-        ><input
-          v-model="search"
-          aria-label="Search resources"
-          class="dcmsdk-input"
-          placeholder="Name or resource ID"
-      /></label>
-      <label class="dcmsdk-field"
-        ><span class="dcmsdk-label">Resource</span>
-        <select
-          aria-label="Resource"
-          class="dcmsdk-input"
-          :value="state.resourceId ?? ''"
-          :disabled="state.loading"
-          @change="
-            controller?.chooseResource(
-              ($event.target as HTMLSelectElement).value,
-            )
-          "
-        >
-          <option
-            v-for="resource in state.resources.filter((item) =>
-              `${item.name} ${item.id}`
-                .toLowerCase()
-                .includes(search.toLowerCase()),
-            )"
-            :key="resource.id"
-            :value="resource.id"
+      <div class="dcmsdk-connection-fields">
+        <label class="dcmsdk-field"
+          ><span class="dcmsdk-label">Search resources</span
+          ><input
+            v-model="search"
+            aria-label="Search resources"
+            class="dcmsdk-input"
+            placeholder="Name or resource ID"
+        /></label>
+        <label class="dcmsdk-field"
+          ><span class="dcmsdk-label">Resource</span>
+          <select
+            aria-label="Resource"
+            class="dcmsdk-input"
+            :value="state.resourceId ?? ''"
+            :disabled="state.loading"
+            @change="
+              controller?.chooseResource(
+                ($event.target as HTMLSelectElement).value,
+              )
+            "
           >
-            {{ resource.name }} · {{ resource.type }} · {{ resource.id }}
-          </option>
-        </select>
-      </label>
+            <option
+              v-for="resource in state.resources.filter((item) =>
+                `${item.name} ${item.id}`
+                  .toLowerCase()
+                  .includes(search.toLowerCase()),
+              )"
+              :key="resource.id"
+              :value="resource.id"
+            >
+              {{ resource.name }} · {{ resource.type }} · {{ resource.id }}
+            </option>
+          </select>
+        </label>
+      </div>
       <div class="flex flex-wrap gap-2">
         <button
           v-for="connection in state.connections"
@@ -118,7 +120,7 @@ onBeforeUnmount(() => controller?.dispose());
         <span
           v-for="connection in state.selected"
           :key="connection.id"
-          class="inline-flex items-center gap-2 rounded-full border border-dcmsdk-border bg-dcmsdk-raised px-3 py-1 text-sm"
+          class="inline-flex items-center gap-2 rounded-full border dcmsdk-connection-id border-dcmsdk-border bg-dcmsdk-raised px-3 py-1 text-sm"
         >
           {{ connection.id }}
           <button

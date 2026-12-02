@@ -66,40 +66,42 @@ export function ConnectionSection(props: ConnectionSectionProps) {
     >
       {() => (
         <div className="space-y-4">
-          <label className="dcmsdk-field">
-            <span className="dcmsdk-label">Search resources</span>
-            <input
-              className="dcmsdk-input"
-              aria-label="Search resources"
-              value={search}
-              onChange={(event) => setSearch(event.currentTarget.value)}
-              placeholder="Name or resource ID"
-            />
-          </label>
-          <label className="dcmsdk-field">
-            <span className="dcmsdk-label">Resource</span>
-            <select
-              aria-label="Resource"
-              className="dcmsdk-input"
-              value={state.resourceId ?? ""}
-              onChange={(event) =>
-                controller.current?.chooseResource(event.currentTarget.value)
-              }
-              disabled={state.loading}
-            >
-              {state.resources
-                .filter((resource) =>
-                  `${resource.name} ${resource.id}`
-                    .toLowerCase()
-                    .includes(search.toLowerCase()),
-                )
-                .map((resource) => (
-                  <option key={resource.id} value={resource.id}>
-                    {resource.name} · {resource.type} · {resource.id}
-                  </option>
-                ))}
-            </select>
-          </label>
+          <div className="dcmsdk-connection-fields">
+            <label className="dcmsdk-field">
+              <span className="dcmsdk-label">Search resources</span>
+              <input
+                className="dcmsdk-input"
+                aria-label="Search resources"
+                value={search}
+                onChange={(event) => setSearch(event.currentTarget.value)}
+                placeholder="Name or resource ID"
+              />
+            </label>
+            <label className="dcmsdk-field">
+              <span className="dcmsdk-label">Resource</span>
+              <select
+                aria-label="Resource"
+                className="dcmsdk-input"
+                value={state.resourceId ?? ""}
+                onChange={(event) =>
+                  controller.current?.chooseResource(event.currentTarget.value)
+                }
+                disabled={state.loading}
+              >
+                {state.resources
+                  .filter((resource) =>
+                    `${resource.name} ${resource.id}`
+                      .toLowerCase()
+                      .includes(search.toLowerCase()),
+                  )
+                  .map((resource) => (
+                    <option key={resource.id} value={resource.id}>
+                      {resource.name} · {resource.type} · {resource.id}
+                    </option>
+                  ))}
+              </select>
+            </label>
+          </div>
           <div className="flex flex-wrap gap-2">
             {state.connections.map((connection) => (
               <button
@@ -119,7 +121,7 @@ export function ConnectionSection(props: ConnectionSectionProps) {
             {state.selected.map((connection) => (
               <span
                 key={connection.id}
-                className="inline-flex items-center gap-2 rounded-full border border-dcmsdk-border bg-dcmsdk-raised px-3 py-1 text-sm"
+                className="inline-flex items-center gap-2 rounded-full border dcmsdk-connection-id border-dcmsdk-border bg-dcmsdk-raised px-3 py-1 text-sm"
               >
                 {connection.id}
                 <button
