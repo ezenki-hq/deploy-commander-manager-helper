@@ -99,7 +99,7 @@ async function deleteConnection(id: string) {
         <div class="flex gap-2">
           <button
             type="button"
-            class="dcmsdk-button dcmsdk-button-primary"
+            class="dcmsdk-button dcmsdk-button-primary dcmsdk-create-connection-button"
             :disabled="status.kind === 'pending' || status.kind === 'loading'"
             @click="
               status = { kind: 'pending' };

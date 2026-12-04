@@ -88,7 +88,7 @@ export function CreateConnectionSection<TSettings extends object>(
             <div className="flex gap-2">
               <button
                 type="button"
-                className="dcmsdk-button dcmsdk-button-primary"
+                className="dcmsdk-button dcmsdk-button-primary dcmsdk-create-connection-button"
                 disabled={
                   status.kind === "pending" || status.kind === "loading"
                 }

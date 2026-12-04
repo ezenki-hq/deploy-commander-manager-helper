@@ -23,6 +23,7 @@ test("React connection section opens the owner interface and emits the created c
   const selected = [];
   render(React.createElement(ConnectionSection, { wire, resource: { resourceId: "r1" }, initialData: { connectionIds: [] }, onSelectionChange: (ids) => selected.push([...ids]) }));
   await waitFor(() => assert.equal(screen.getByRole("button", { name: "Create Connection" }).disabled, false));
+  assert.ok(screen.getByRole("button", { name: "Create Connection" }).classList.contains("dcmsdk-create-connection-button"));
   fireEvent.click(screen.getByRole("button", { name: "Create Connection" }));
   await waitFor(() => assert.deepEqual(selected.at(-1), ["c2"]));
   assert.ok(wire.calls.some((call) => call.request === "startInterface" && call.payload.manager === "owner" && call.payload.metadata.resourceId === "r1"));
@@ -97,6 +98,7 @@ test("React invocation wrapper can host the resource owner and the provider clos
   }));
   await waitFor(() => assert.ok(screen.getByText("Provider settings")));
   await waitFor(() => assert.equal(screen.getByRole("button", { name: "Create Connection" }).disabled, false));
+  assert.ok(screen.getByRole("button", { name: "Create Connection" }).classList.contains("dcmsdk-create-connection-button"));
   fireEvent.click(screen.getByRole("button", { name: "Create Connection" }));
   await waitFor(() => assert.equal(calls.filter((call) => call.request === "close").length, 1));
   assert.equal(calls.find((call) => call.request === "close").response.result.connectionId, "c3");

@@ -128,7 +128,7 @@
       </div>
       {#if selectionState.canAdd}<button
           type="button"
-          class="dcmsdk-button dcmsdk-button-primary"
+          class="dcmsdk-button dcmsdk-button-primary dcmsdk-create-connection-button"
           disabled={selectionState.loading || !selectionState.resourceId}
           onclick={() => controller?.create()}
         >

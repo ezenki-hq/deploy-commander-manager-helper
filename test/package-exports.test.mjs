@@ -15,6 +15,11 @@ test("published adapter styles include opt-in installer layout and controls", as
     assert.match(css, /\.dcmsdk-installer/);
     assert.match(css, /\.dcmsdk-installer-fields/);
     assert.match(css, /\.dcmsdk-installer-shell \.dcmsdk-button-primary/);
+    assert.match(css, /\.dcmsdk-installer-shell \.dcmsdk-create-connection-button/);
+    assert.match(css, /background:\s*#38bdf8/i);
+    assert.match(css, /background:\s*#7dd3fc/i);
+    assert.match(css, /background:\s*#fff(?:;|\s|})/i);
+    assert.match(css, /color:\s*#000(?:;|\s|})/i);
     assert.match(css, /\.dcmsdk-section/);
   }
   const angular = await readFile(
@@ -24,6 +29,11 @@ test("published adapter styles include opt-in installer layout and controls", as
   assert.match(angular, /\.dcmsdk-installer/);
   assert.match(angular, /\.dcmsdk-installer-fields/);
   assert.match(angular, /\.dcmsdk-installer-shell \.dcmsdk-button-primary/);
+  assert.match(angular, /\.dcmsdk-installer-shell \.dcmsdk-create-connection-button/);
+  assert.match(angular, /background:\s*#38bdf8/i);
+  assert.match(angular, /background:\s*#7dd3fc/i);
+  assert.match(angular, /background:\s*#fff(?:;|\s|})/i);
+  assert.match(angular, /color:\s*#000(?:;|\s|})/i);
   assert.match(angular, /\.dcmsdk-section/);
 });
 

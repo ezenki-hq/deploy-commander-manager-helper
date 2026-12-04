@@ -78,7 +78,7 @@
       <div class="flex gap-2">
         <button
           type="button"
-          class="dcmsdk-button dcmsdk-button-primary"
+          class="dcmsdk-button dcmsdk-button-primary dcmsdk-create-connection-button"
           disabled={status.kind === "loading" || status.kind === "pending"}
           onclick={() => {
             status = { kind: "pending" };

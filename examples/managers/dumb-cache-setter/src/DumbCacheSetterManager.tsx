@@ -34,6 +34,7 @@ export function DumbCacheSetterManager({
         description="Install the cache client and open its local web interface."
         install={{
           label: "Install Setter",
+          variant: "primary",
           start: async () => {
             if (ids.length !== 1)
               throw new Error("Select one cache connection");

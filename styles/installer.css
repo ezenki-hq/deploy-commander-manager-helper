@@ -188,12 +188,19 @@
 .dcmsdk-installer-shell .dcmsdk-button-primary {
   width: 100%;
   border-radius: 8px;
-  background: #f1f5f9;
+  background: #38bdf8;
   color: #0f172a;
   font-weight: 600;
 }
 .dcmsdk-installer-shell .dcmsdk-button-primary:hover {
+  background: #7dd3fc;
+}
+.dcmsdk-installer-shell .dcmsdk-create-connection-button {
   background: #fff;
+  color: #000;
+}
+.dcmsdk-installer-shell .dcmsdk-create-connection-button:hover {
+  background: #f1f5f9;
 }
 .dcmsdk-installer-shell .dcmsdk-button-secondary {
   min-height: 34px;

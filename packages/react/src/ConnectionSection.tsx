@@ -149,7 +149,7 @@ export function ConnectionSection(props: ConnectionSectionProps) {
           {state.canAdd && (
             <button
               type="button"
-              className="dcmsdk-button dcmsdk-button-primary"
+              className="dcmsdk-button dcmsdk-button-primary dcmsdk-create-connection-button"
               disabled={state.loading || !state.resourceId}
               onClick={() => void controller.current?.create()}
             >

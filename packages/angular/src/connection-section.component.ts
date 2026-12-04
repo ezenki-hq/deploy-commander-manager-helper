@@ -122,7 +122,7 @@ const EMPTY: ConnectionSelectionState = {
         @if (state().canAdd) {
           <button
             type="button"
-            class="dcmsdk-button dcmsdk-button-primary"
+            class="dcmsdk-button dcmsdk-button-primary dcmsdk-create-connection-button"
             [disabled]="state().loading || !state().resourceId"
             (click)="controller?.create()"
           >

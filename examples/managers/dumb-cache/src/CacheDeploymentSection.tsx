@@ -21,6 +21,7 @@ export function CacheDeploymentSection({
       description="Install or remove the in-memory cache resource."
       install={{
         label: "Install",
+        variant: "primary",
         start: () => actions.startRun(buildCacheInstall()),
       }}
       teardown={{
