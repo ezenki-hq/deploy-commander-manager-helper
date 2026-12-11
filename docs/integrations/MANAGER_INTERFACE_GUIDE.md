@@ -822,6 +822,36 @@ const environments = await caller.getManagerLabelValues({
 });
 ```
 
+### Discover and call Commander extensions
+
+The caller can find extensions by `kind` and the shared label filters, retrieve
+one by its owning manager ID, and invoke it by that same ID:
+
+```ts
+const page = await caller.getExtensions({
+  kind: "cache",
+  labels: { region: "us-east" },
+  label_match: "all",
+  limit: 25,
+  offset: 0,
+});
+const extension = await caller.getExtension(ownerManagerId);
+const response = await caller.callExtension(ownerManagerId, {
+  operation: "refresh",
+});
+```
+
+The call result contains `status`, `content_type`, and `body_base64`; decode
+the body according to the returned content type. The parent bridge binds the
+calling manager from the manager interface context. It does not accept a
+caller-supplied identity field. The HTTP manager API also exposes
+`GET /api/v1/extensions`, `GET /api/v1/extensions/{managerID}`, and
+`POST /api/v1/extensions/{managerID}/call` to authenticated manager clients.
+Backends receive a signed exact-body envelope and must validate its timestamp,
+atomically reject repeated request IDs, and apply their own operation-specific
+authorization. Calls have a 10 second timeout and a 1 MiB request and response
+limit. If no verified human user claim exists, the envelope's `user` is null.
+
 Manager-list visibility and authorization follow the current parent bridge
 policy.
 

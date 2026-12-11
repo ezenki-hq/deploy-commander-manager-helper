@@ -1,6 +1,23 @@
 # Use the Deploy Commander Manager SDK
 
-Use the SDK to build a manager interface that opens inside Deploy Commander. The core package provides typed actions for resources, connections, and runs. The UI packages provide configuration sections, connection pickers, run actions, and status and event displays. For the owner side of a connection request, see [Create a connection block](CREATE_CONNECTION_BLOCK.md).
+Use the SDK to build a manager interface that opens inside Deploy Commander. The core package provides typed actions for resources, connections, runs, and Commander extensions. The UI packages provide configuration sections, connection pickers, run actions, and status and event displays. For the owner side of a connection request, see [Create a connection block](CREATE_CONNECTION_BLOCK.md).
+
+Extension actions use the published installer interface's stable `Wire` and
+expose `getExtensions`, `getExtension`, and `callExtension`:
+
+```ts
+import { createExtensionActions } from "@ezenki/deploy-commander-manager-sdk-core";
+
+const extensions = createExtensionActions(wire);
+const discovered = await extensions.getExtensions({ kind: "cache", limit: 25 });
+const response = await extensions.callExtension(discovered.items[0].manager_id, {
+  operation: "refresh",
+});
+```
+
+The response body is base64 encoded; use `status` and `content_type` before
+decoding it. See the [manager interface guide](docs/integrations/MANAGER_INTERFACE_GUIDE.md#discover-and-call-commander-extensions)
+for caller identity, signature verification, and replay protection requirements.
 
 ## 1. Install the packages and set up the wire
 

@@ -354,6 +354,18 @@ not modified as a side effect of inspection. A manager can create a connection
 only for a resource it owns; the agent remains the authority for that ownership
 check.
 
+### Provisioning a Commander extension signing key
+
+When a manager registers an extension through Commander connection approval,
+Commander creates the reserved connection secret
+`COMMANDER_EXTENSION_SIGNING_KEY`. The runner for the owning manager may read
+that value through the existing authorized connection-secret value endpoint
+and should deliver it to the extension backend through the manager's normal
+secret provisioning channel. Do not put the value in run metadata, connection
+metadata, logs, or a run result. Runner secret writes cannot create, replace,
+or delete this reserved key; registration and key rotation belong to the
+Commander approval workflow.
+
 ### Saving values as secrets
 
 Services and inline `fail_runner` services may save literal or interpolated

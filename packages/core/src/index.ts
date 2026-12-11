@@ -1,6 +1,8 @@
 export { createCoreActions } from "./actions.js";
 export * from "./configuration/index.js";
 export { createRunEventSource, formatRunEvent } from "./run-events.js";
+export { createExtensionActions } from "./extensions.js";
+export type { ExtensionActions, ExtensionCallResult, ExtensionFilters, ExtensionItem, ExtensionPage } from "./extensions.js";
 export type {
   RunEventInput,
   RunEventSource,
