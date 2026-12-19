@@ -1,6 +1,6 @@
 {
   "name": "@ezenki/deploy-commander-manager-sdk-angular",
-  "version": "1.1.0",
+  "version": "1.2.0",
   "type": "module",
   "files": [
     "dist"
@@ -26,7 +26,7 @@
   },
   "peerDependencies": {
     "@ezenki/deploy-commander-manager-sdk-core": "*",
-    "@ezenki/deploy-commander-installer-interface": "^0.8.1",
+    "@ezenki/deploy-commander-installer-interface": "^0.10.0",
     "@angular/common": "^21.0.0",
     "@angular/core": "^21.0.0"
   },

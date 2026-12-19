@@ -12,6 +12,7 @@ export type OwnedResource = Omit<RPC.CheckedGetResource, "config"> & {
 };
 
 export type ConnectionFilters = RPC.GetConnectionsOptions;
+export type WebhookRegistration = RPC.WebhookRegistration;
 export type MyConnectionFilters = Omit<ConnectionFilters, "manager"> & {
   manager?: never;
 };

@@ -1,6 +1,6 @@
 {
   "name": "deploy-commander-manager-sdk",
-  "version": "0.0.0",
+  "version": "1.2.0",
   "private": true,
   "engines": {
     "node": "^22.12.0 || >=24.0.0"
@@ -60,6 +60,7 @@
     "zone.js": "^0.16.3"
   },
   "dependencies": {
+    "@ezenki/deploy-commander-installer-interface": "file:../deploy-commander-installer-interface",
     "svelte": "^5.59.1"
   }
 }
