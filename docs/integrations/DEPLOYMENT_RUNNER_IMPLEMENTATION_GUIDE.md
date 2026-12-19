@@ -366,6 +366,20 @@ metadata, logs, or a run result. Runner secret writes cannot create, replace,
 or delete this reserved key; registration and key rotation belong to the
 Commander approval workflow.
 
+### Provisioning a Commander webhook signing key
+
+When a manager registers webhook targets, Commander creates the reserved
+connection secret `COMMANDER_WEBHOOK_SIGNING_KEY`. The owning manager's runner
+may read the key through the authorized connection-secret endpoint and should
+provision it to the webhook receiver through the manager's secure secret
+channel. The value is a base64url-encoded 32-byte key. The receiver verifies
+`X-Commander-Webhook-Signature` as HMAC-SHA256 over the exact raw POST body
+before parsing JSON. Do not place the key in run metadata, connection
+metadata, logs, or results. Runner secret writes cannot create, replace, or
+delete this reserved key; the Commander approval workflow owns its lifecycle.
+Webhook delivery is live best effort, with no retry, persistent queue,
+acknowledgement, or replay mechanism.
+
 ### Saving values as secrets
 
 Services and inline `fail_runner` services may save literal or interpolated

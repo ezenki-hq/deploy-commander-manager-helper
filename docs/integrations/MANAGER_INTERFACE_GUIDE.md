@@ -1215,6 +1215,23 @@ The current interface manager is treated as the resource-owning manager.
 
 The resource-owner identity is injected by Deploy Commander and cannot be overridden by the embedded frontend.
 
+### Registering Commander webhook targets
+
+Webhook targets on the reserved Commander connection are configured through
+the Commander connection approval flow. Use the Deploy Commander connection
+block adapter for the requester-facing form, or its manager-mode
+`getRequest` callback for manager-controlled registration. Do not pass a
+caller-selected manager ID; the host supplies the authenticated requester.
+
+The callback can return `webhooks` as part of its connection request. Omit the
+property to preserve existing targets, supply a complete replacement array to
+add or update targets, or supply `webhooks: []` to clear them. To remove one
+target, replace the array without that target's ID. Each registration chooses
+its URL and event/log subscriptions. Notifications are restricted to runs
+owned by the registering manager. See the Commander manager integration guide
+for selector values, signature verification, delivery limits, and the complete
+typed example.
+
 ### Update a Connection
 
 ```ts
